@@ -1,0 +1,31 @@
+\documentclass[UTF8,11pt,a4paper,fontset=none]{ctexart}
+\IfFileExists{../_work/fonts/simhei.ttf}{
+\setCJKmainfont[Path=../_work/fonts/,BoldFont=simhei.ttf]{simsun.ttc}
+\setCJKsansfont[Path=../_work/fonts/]{simhei.ttf}
+}{
+\setCJKmainfont[BoldFont=FandolHei-Regular.otf]{FandolSong-Regular.otf}
+\setCJKsansfont{FandolHei-Regular.otf}
+}
+\usepackage[margin=24mm]{geometry}
+\usepackage{xcolor}
+\definecolor{ink}{RGB}{22,72,99}
+\pagestyle{empty}
+\begin{document}
+\noindent{\color{ink}ROBOEVAL \quad / \quad 01 \hfill DESIGN BASELINE 01}\par
+\noindent{\color{ink}\rule{\linewidth}{1pt}}
+\begin{center}\LARGE\bfseries 产品需求简述\end{center}
+面向实验室的具身智能研究人员，RoboEval 将训练、评测与回放组织成可追溯的实验。给出一条成功率，使用者应能找到对应的策略、运行配置和逐回合结果。
+\section*{角色与主要流程}
+管理员登记并审核可执行版本。项目成员选择获批版本、任务与参数，提交训练并监控进度，随后选取检查点进行对照评测。修改代码须重新审核。
+\section*{V2 毕业验收}
+\begin{description}
+\item[R1 仿真] 在 ManiSkill 中适配 XLeRobot，验证状态读取、关节控制、重置、目标到达和物体推动的成功判据。
+\item[R2 训练] 集成 PyTorch 与已有 PPO，至少一个任务完成配置、训练、停止、保存、重载和策略执行。保留日志与资源记录。
+\item[R3 评测] 相同条件下对至少两组策略各测试不少于 20 回合。统计成功率、累计奖励、末端或物体目标误差、动作变化量。支持曲线、CSV 和视频回放。
+\item[R4 协作] 局域网成员按项目授权，单槽排队。兼容插件和已登记的外部 Python 项目，支持独立解释器、轻量编辑和实时视频预览。
+\end{description}
+\section*{范围与交付}
+V1 先跑通 Reach。三月以 V2 为交付目标，R4 属于平台扩展。提交源码、依赖、部署说明和测试记录，至少一次端到端测试记录耗时及 CPU、GPU 占用。V3 优先用仿真专家数据训练离线策略，V4 尝试真机评测，不纳入 V2 验收。
+\vfill\noindent\rule{\linewidth}{0.4pt}\par
+\noindent\small 设计基线 01 \hfill 规划与验收标准，尚无实测结论
+\end{document}
