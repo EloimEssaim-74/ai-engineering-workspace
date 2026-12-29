@@ -106,10 +106,25 @@ class Bench(EmptyEnv):
     def frame(self, camera="bench"):
         return self.render_rgb_array(camera)[0].cpu().numpy().copy()
 
-    def contact(self):
+    def contact(self, *, table=False):
+        actor = self.table if table else self.block
         return max(self.scene.get_pairwise_contact_forces(
-            self.block, self.links[name]).norm().item()
+            actor, self.links[name]).norm().item()
             for name in ("Fixed_Jaw", "Moving_Jaw"))
+
+    def single_arm_step(self, action, *, delta=False):
+        """Task-facing six-axis target; hold all other joints at HOME."""
+        target = np.asarray(action, dtype=np.float32)
+        if target.shape != (len(ARM),):
+            raise ValueError("expected 5 arm targets plus jaw")
+        if delta:
+            target = target + self.target[:6]
+        lo, hi = self.limits[:6].T
+        if not np.isfinite(target).all() or (target < lo).any() or (target > hi).any():
+            raise ValueError("invalid arm target")
+        self.target[:] = HOME
+        self.target[:6] = target
+        return self.tick()
 
 
 def create():
