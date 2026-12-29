@@ -1,0 +1,33 @@
+# RoboEval · V2 本地开发
+
+在 Windows PowerShell 7 中以本目录为工作目录。使用本地 Git，不依赖 GitHub。main 的 3832e8a 是前端定型基线，后续运行时开发在 feature/v2-runtime。
+
+## 仿真
+
+Python 3.12，uv 0.12.11。每个 Python 模块在 packages 下有独立的 pyproject.toml，共享根锁文件。仅同步需要运行的模块。PyTorch 使用 CUDA 12.8 源。请预留显卡驱动与 Vulkan 运行环境。
+
+~~~powershell
+$env:UV_PROJECT_ENVIRONMENT = "$PWD/.venv"
+uv sync --locked --package roboeval-sim --python 3.12 --link-mode copy
+& "$env:UV_PROJECT_ENVIRONMENT/Scripts/python.exe" -m roboeval_sim
+~~~
+
+内置 PickCube-v1，单环境 CPU 物理，随机动作，种子 42，最多 30 步。离屏渲染依赖本机图形驱动。每次在 artifacts 下新建目录，校验状态、奖励、画面变化和 MP4 解码帧数及尺寸，成功后写 result.json。该检查不衡量策略性能。
+
+请使用全英文环境路径。详见[模块接口、故障记录与逐帧手测](docs/simulation.md)。
+
+## 前端
+
+Node 26.15.1，pnpm 11.25.0。默认 Demo。端到端测试需要 Edge 和空闲端口 5187。
+
+~~~powershell
+pnpm.cmd --dir frontend install --frozen-lockfile
+pnpm.cmd --dir frontend lint
+pnpm.cmd --dir frontend test
+pnpm.cmd --dir frontend build
+pnpm.cmd --dir frontend e2e
+~~~
+
+## 部署计划
+
+V2 先在 Windows 贯通 Flask、SQLite 与本地执行进程，再为静态前端和控制服务提供 Docker 部署。仿真执行端先保留在 Windows 主机，容器化前单独验证渲染与资产路径。V3 用 Compose 编排，多机调度或高可用需求明确后再评估 Kubernetes。

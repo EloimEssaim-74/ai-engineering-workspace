@@ -30,4 +30,4 @@
 4. V2 平台。双用户授权、外部项目和独立解释器、视频流、单槽排队，逐项做负面用例。冻结可部署版本。
 5. V3 先验收仿真专家数据离线训练，换臂和换引擎可延期。V4 真机评测另行评审。
 
-本机在仓库根用 Python 3.12 和 jsonschema 4 执行 python -B 项目/design/check.py。采用 SQLite 内存库和合成样例。检查范围不含 HTTP 网络、完整 OpenAPI 元规范、物理仿真或真实并发。TeX 使用 XeLaTeX 或 Tectonic，优先本机缓存字体，缺失时需完整 Fandol 字体包。
+本机在仓库根用 Python 3.12 和 jsonschema 4 执行 python -B project/design/check.py。采用 SQLite 内存库和合成样例。检查范围不含 HTTP 网络、完整 OpenAPI 元规范、物理仿真或真实并发。TeX 使用 XeLaTeX 或 Tectonic，优先本机缓存字体，缺失时需完整 Fandol 字体包。

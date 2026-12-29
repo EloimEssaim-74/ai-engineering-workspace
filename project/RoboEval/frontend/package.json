@@ -1,6 +1,7 @@
 {
   "name": "roboeval-ui",
   "private": true,
+  "packageManager": "pnpm@11.25.0",
   "type": "module",
   "version": "0.1.0",
   "scripts": {

@@ -1,0 +1,12 @@
+[project]
+name = "roboeval-sim"
+version = "0.1.0"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "mani-skill==3.0.1", "sapien==3.0.3", "gymnasium",
+  "torch==2.8.0", "torchvision==0.23.0", "imageio-ffmpeg", "numpy", "pillow"
+]
+
+[build-system]
+requires = ["uv_build>=0.12,<0.13"]
+build-backend = "uv_build"
