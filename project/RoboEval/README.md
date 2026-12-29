@@ -1,5 +1,7 @@
 # RoboEval · V2 本地开发
 
+当前分支 feature/m02-xlerobot。完整双臂模型、固定底盘单臂任务入口已完成 M02.1–7。参阅 [开发索引](docs/xlerobot/01-requirements.md)、[准备资产](docs/xlerobot/02-asset-management.md)、[窗口手测](docs/xlerobot/06-manual-testing.md)和[自动化报告](docs/xlerobot/07-validation-report.md)。
+
 在 Windows PowerShell 7 中以本目录为工作目录。使用本地 Git，不依赖 GitHub。main 的 3832e8a 是前端定型基线，后续运行时开发在 feature/v2-runtime。
 
 ## 仿真
