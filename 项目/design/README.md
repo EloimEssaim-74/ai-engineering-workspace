@@ -1,6 +1,6 @@
 # RoboEval · 第一次设计基线
 
-本目录可独立阅读。范围到 V1/V2 实验主链的接口设计。没有可部署的服务。V3/V4 仅定义扩展方向。
+[浅色前端演示](prototype/index.html) · [产品](06-frontend-product.md) · [视觉](07-design-system.md) · [工作台](08-workbench-design.md) · [工程](09-frontend-architecture.md) · [API 映射](10-api-mapping.md)。[Dragonfly](dragonfly/index.html) 和浅色演示依赖 prototype-v0 归档资源。正式工程见 [Vue 前端](../RoboEval/frontend/README.md)。以下为首次设计基线。范围到 V1/V2 实验主链的接口设计。没有可部署的服务。V3/V4 仅定义扩展方向。
 
 | 设计阶段 | 成果 | 可用于论文 | 后续应留存的证据 |
 |---|---|---|---|

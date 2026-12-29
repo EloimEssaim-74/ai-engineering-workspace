@@ -1,0 +1,21 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RoboEval · 实验空间</title>
+<link rel="stylesheet" href="ui.css">
+<header><b><i>R</i> RoboEval</b><button id="home">实验空间</button><span id="crumb">/　项目概览</span><em>DEMO · 全部为示例</em><small>实验室成员</small></header>
+<main id="portal">
+<nav><button class="on">项目概览</button><button>实验记录</button><button>模型产物</button><button>计算资源</button></nav>
+<section><small>WORKSPACE　 /　01</small><h1 id="title">项目概览</h1>
+<div id="cards"><article><small>MANISKILL　 /　XLeRobot</small><h2>桌面操作实验</h2><p>验证机械臂的目标到达与物体推动策略。</p><button class="primary" id="open">进入工作台　→</button></article>
+<article><small>LOCAL　 /　01</small><h2 id="slot">执行槽空闲</h2><p>单机 · 单槽排队</p><span>Python　 /　PyTorch　 /　PPO</span></article></div>
+<h3 id="sub">最近运行</h3><div id="history"></div></section></main>
+<main id="desk" hidden>
+<div class="bar"><button id="left">☰　资源</button><strong>桌面操作实验</strong><select id="task"><option>Push · 物体推动</option><option selected>Reach · 目标到达</option></select><span id="status">未运行</span><button id="right">参数</button><button class="primary" id="start">▶　模拟运行</button><button id="stop" disabled>停止</button></div>
+<div id="panes"><aside id="tree"><small>项目资源</small><h3>⌄　XLeRobot</h3><button id="showScene">◇　仿真场景</button><button id="showCode">≡　训练草稿</button><hr><small>批准版本</small><p>v1.0　·　只读</p><p>草稿不会参与执行</p></aside>
+<div class="drag" id="dx"></div>
+<section id="center"><div id="scene"><span>仿真示意 · 拖动旋转</span><button id="reset">重置视角</button></div><textarea id="code" hidden spellcheck="false" aria-label="训练草稿"># 本地临时草稿 · 刷新清空
+# 需要审核才能作为新版本执行
+learning_rate = 0.0003</textarea></section>
+<div class="drag" id="dr"></div>
+<aside id="params"><small>INSPECTOR</small><h3>训练参数</h3><p>算法　 PPO</p><label>学习率<input id="lr" type="number" min="0.000001" max="1" step="any" value="0.0003" required></label><label>随机种子<input id="seed" type="number" min="0" value="3" required></label><p>设备　 CUDA:0</p><hr><p id="spec">运行时冻结配置</p></aside></div>
+<div class="drag" id="dy"></div><section id="output"><div id="tabs"><button class="on">奖励曲线</button><button>运行日志</button><button>评测对比</button><button>产物</button></div><div id="chart"></div><div id="detail" hidden></div></section>
+</main>
+<script>const $=id=>document.getElementById(id)</script><script src="../prototype-v0/echarts.min.js"></script><script src="../prototype-v0/three.min.js"></script><script src="../prototype-v0/scene.js"></script><script src="ui.js"></script></html>

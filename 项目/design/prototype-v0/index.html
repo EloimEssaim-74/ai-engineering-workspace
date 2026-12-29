@@ -1,0 +1,17 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>RoboEval · 机器人训练工作台</title>
+<link rel="stylesheet" href="style.css">
+<body>
+<header><strong><i data-i="Boxes"></i> RoboEval</strong><button onclick="side(0)">文件</button><button onclick="toggle('tree')">视图</button><button onclick="panel(2)">运行</button><button onclick="panel(3)">终端</button><button id="search" onclick="pick.showModal()"><i data-i="Search"></i> xlerobot-push　 /　工作区</button>
+<select id="task"><option>Push · 物体推动</option><option>Reach · 目标到达</option></select><button id="run" onclick="stopRun()">停止训练</button><button title="切换助手" onclick="toggle('ai')"><i data-i="PanelRight"></i></button></header>
+<main><nav id="rail"></nav><aside id="tree"></aside>
+<section id="center"><article><div id="edit"><div class="tabs" id="files"></div><div id="crumb"></div><div id="source"><pre id="nums"></pre><div id="code" contenteditable="plaintext-only" spellcheck="false"></div></div></div>
+<div id="model"><div class="tabs"><button class="active"><i data-i="Box"></i> 仿真视图</button><button onclick="expand()" title="切换分屏"><i data-i="Maximize"></i></button></div>
+<div id="scene"><span id="badge">●　XLeRobot　/　模型示意</span><button id="reset" title="恢复视角"><i data-i="RotateCcw"></i></button><small>左键旋转　滚轮缩放</small></div></div></article>
+<div id="bottom"><div id="panels"></div><div id="results"></div></div></section>
+<aside id="ai"><div class="tabs"><button class="active"><i data-i="Sparkles"></i> 编程助手</button><button onclick="toggle('ai')">×</button></div>
+<div id="chat"><label>当前上下文</label><p id="ctx">train.py</p><div class="message">如何判断推动任务是否成功？</div><h4>◇　RoboEval 助手</h4>检查物体中心与目标的平面距离，并要求物体在目标区内停留一段时间。仅检查机械臂末端可能造成误判。<pre>dist = norm(obj_xy - goal_xy)
+success = dist &lt; tolerance</pre><label>示例片段 · 还需检查保持时间</label></div>
+<form id="ask"><textarea placeholder="询问当前文件…"></textarea><div>本地演示 · 预设回复<button title="发送"><i data-i="ArrowUp"></i></button></div></form></aside></main>
+<footer><i data-i="GitBranch"></i> main　　◉　原型 / 示例数据 <span></span>Python 3.11　　UTF-8　　ManiSkill　　PPO　　GPU 0</footer>
+<dialog id="pick"><form method="dialog"><button>关闭</button></form><h3 id="title"></h3><div id="options"></div></dialog>
+<script src="icons.js"></script><script src="echarts.min.js"></script><script src="three.min.js"></script><script src="app.js"></script><script src="scene.js"></script></body></html>

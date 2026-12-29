@@ -1,0 +1,22 @@
+import { test, expect } from "@playwright/test";
+test("手稿、工作空间、训练、刷新与停止", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto("/");
+  await expect(page.locator(".hero img")).toHaveJSProperty("complete", true);
+  await page.getByText("进入工作空间", { exact: false }).click();
+  await page.getByText("进入工作台", { exact: false }).click();
+  await expect(page.locator(".scene canvas")).toBeVisible();
+  await page.getByText("模拟训练").click();
+  await expect(page.getByRole("status")).toContainText("RUNNING");
+  await expect(page.getByRole("status")).toContainText(/STEP\s+[1-9]\d*/);
+  await page.reload();
+  await expect(page.getByRole("status")).toContainText("RUNNING");
+  await page.getByText("停止运行").click();
+  await expect(page.getByRole("status")).toContainText("STOPPED");
+  await page.getByText("事件日志").click();
+  await expect(page.locator(".plot")).toContainText("reward");
+  await page.getByText("收起参数").click();
+  await expect(page.locator("form")).toBeHidden();
+  expect(errors).toEqual([]);
+});

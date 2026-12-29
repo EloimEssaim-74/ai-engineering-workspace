@@ -1,0 +1,33 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>RoboEval / 蜻蜓 · 交互样张</title>
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="plate.css">
+<header><button class="brand" onclick="go(0)"><svg width="58" height="36" viewBox="-55 -30 110 70"><path fill="currentColor" d="M-2 0L-52 -26L-45 -9L-9 4L-42 9L-49 22L-2 8L0 39L2 8L49 22L42 9L9 4L45 -9L52 -26L2 0L0 -16Z"/></svg>RoboEval</button><span class="micro">LAB 01</span><b class="badge">DEMO　模拟数据</b><button onclick="go(8)">EL　设置 ⚙</button></header>
+<nav aria-label="主导航"></nav><div id="trail"></div><output id="receipt" role="status" hidden></output>
+<main>
+<section id="cover"><img id="insect" src="flight.png" alt="振翅向左上方飞行的蜻蜓，褐墨翼脉与飞行轨迹手稿"><svg id="flight" aria-hidden="true"><path/><path/></svg>
+<div class="copy"><label>ROBOTICS　 /　 RESEARCH PLATFORM</label><h1>RoboEval<span>.</span></h1><h2>具身智能训练与评测平台</h2><p>蜻蜓系列　 /　 DRAGONFLY　—　04</p>
+<button class="black" onclick="go(1)">进入工作空间　　　　↗</button></div>
+
+<div class="plate">FIG. 04　 /　 ODONATA　　振翅研究</div></section>
+<section id="space"><label>WORKSPACE　/　01</label><h2>工作空间</h2>
+<div class="archive"><div><label id="no"></label><h1 id="robot"></h1><h3 id="desc"></h3><p>ManiSkill　 /　 PPO　 /　 CUDA:0</p><button class="black" onclick="go(3)">进入工作台　　 ↗</button>　<button onclick="flip()">切换任务 ⇄</button></div><div id="stage"></div></div>
+<h3>最近运行　<small>RECENT RUNS</small></h3><div id="recent"></div></section>
+<section><label>PROJECTS / 02</label><h2>项目管理</h2><p>实验室成员　 /　 只读版本与可编辑草稿</p>
+<div class="line"><b>01　桌面操作实验</b><span>XLeRobot</span>v1.0　已批准<button onclick="go(3)">打开工作台 ↗</button></div>
+<div class="line"><b>02　策略对照</b><span>Reach</span>20 回合<button onclick="go(5)">查看评测 ↗</button></div>
+<details><summary>版本档案　 /　 1 条待审</summary><p>桌面操作实验　v1.1　·　调整奖励规则　·　等待管理员审核。当前运行仍使用 v1.0。</p></details></section>
+<section id="work"><aside><label>TRAINING　/　03</label><h3>训练配置</h3>具身设备　 XLeRobot<hr>仿真环境　 ManiSkill<hr>操作任务<select id="task"><option>Push · 推动</option><option selected>Reach · 到达</option></select>算法　　 PPO<hr>学习率<input id="rate" type="number" min="0.000001" max="1" step="any" value="0.0003" required>随机种子<input id="seed" type="number" min="0" value="03" required><details><summary>PPO 超参数</summary>batch_size　256<br>gamma　　 0.99</details><button class="black" id="start">▶　模拟训练</button></aside>
+<div class="right"><div id="metrics"></div><progress id="progress" max="100" value="64"></progress><div id="viewport"></div><div class="tabs"><button onclick="panel(0)">奖励曲线</button><button onclick="panel(1)">日志</button><button onclick="panel(2)">产物</button><button onclick="go(4)">展开场景 ↗</button></div><div id="plot"></div></div></section>
+<section id="sim"><div class="strip"><b>三维仿真　/　XLeRobot</b><span id="simTask"></span><button onclick="go(3)">返回工作台 ↙</button></div><div id="full"></div></section>
+<section><label>EVALUATION　/　05</label><h2>策略对比　<small>REACH　 /　 20 EPISODES</small></h2>
+<div class="strip"><b>●　A　80%　16/20</b><strong>◼　B　60%　12/20</strong>配对样本　07 / 20</div>
+<div class="pair"><div><h3>目标距离　<small>mm / s</small></h3><div id="distance"></div></div><div><h3>末端轨迹　<small>XY / 俯视示意</small></h3><div id="trajectory"></div></div></div>
+<div class="strip"><button id="play">▶ 同步播放</button><input id="time" type="range" min="0" max="100" value="60"><output id="clock"></output></div>
+<div class="pair"><article id="a"></article><article id="b"></article></div></section>
+<section><label>MODEL REGISTRY　/　06</label><h2>模型中心</h2><p>选择检查点，查看训练来源与评测表现。</p><div id="models"></div><div id="origin"></div></section>
+<section><label>HARDWARE　/　07</label><h2>设备中心</h2><div class="pair"><div id="device"></div><article><label>EMBODIMENT　 /　01</label><h2>XLeRobot</h2><b>●　仿真连接正常</b><details open><summary>观测组件</summary>关节状态　 /　 末端位姿</details><details><summary>执行组件</summary>左右臂　 /　 双夹爪</details><hr>CUDA:0　　显存占用　68%<progress value="68" max="100"></progress><p>仿真示意 · 未连接真机</p></article></div></section>
+<section id="settings"><label>PREFERENCES　/　08</label><h2>系统设置</h2><p>仅对本次浏览会话生效</p><label><input type="checkbox" onchange="document.body.classList.toggle('quiet',this.checked)">减少界面过渡动画</label><label><input type="checkbox" onchange="document.body.classList.toggle('plain',this.checked)">隐藏辅助网格</label><label><input type="checkbox" onchange="document.body.classList.toggle('large',this.checked)">放大正文</label><hr>数据来源　 /　 内置示例　　·　未连接训练服务</section>
+<section><label>EXPERIMENT / RUNS</label><h2>运行记录</h2><div id="records"></div></section>
+<section><label>DATA LIBRARY / V3</label><h2>数据与轨迹</h2><p>当前演示未接入数据集。仿真专家轨迹、公开数据和预处理将在 V3 开放。</p><button class="black" onclick="go(5)">查看评测轨迹 ↗</button></section>
+<section><label>EXTENSIONS / V4</label><h2>扩展目录</h2><p>当前组合 · 内置示例</p><div class="line">算法<strong>PPO</strong>仿真<strong>ManiSkill</strong></div><div class="line">设备<strong>XLeRobot</strong>算力<strong>CUDA:0</strong></div><p>插件注册与安装未开放。</p></section></main>
+<div id="scene"><button id="reset">重置视角</button><small>SIM　 /　 拖动旋转　滚轮缩放</small></div>
+<script>const $=id=>document.getElementById(id)</script><script src="../prototype-v0/three.min.js"></script><script src="../prototype-v0/scene.js"></script><script src="demo.js"></script></html>
