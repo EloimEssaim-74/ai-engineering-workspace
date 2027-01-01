@@ -1,0 +1,7 @@
+# Local runtime state, leases, generated env files, logs and test runs
+.runtime/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+__pycache__/
+*.pyc

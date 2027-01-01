@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "port_pool": {"start": 18000, "end": 18999},
+  "lease_defaults": {"ttl_seconds": 14400},
+  "gpu": {"default_index": 0, "default_memory_mb": 4096},
+  "stack": {
+    "services": ["postgres", "redis", "qdrant"],
+    "env_file_dir": ".runtime/stacks"
+  },
+  "cache_prefix_template": "{project}:{task}:{run_id}:"
+}

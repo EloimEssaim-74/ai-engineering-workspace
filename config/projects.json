@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "tools": [
+    {"id": "uv", "command": "uv", "args": ["--version"], "projects": ["P01", "P02", "P04"]},
+    {"id": "node", "command": "node", "args": ["--version"], "projects": ["P02", "P04", "P05"]},
+    {"id": "pnpm", "command": "pnpm", "args": ["--version"], "projects": ["P02", "P04", "P05"]},
+    {"id": "go", "command": "go", "args": ["version"], "projects": ["P03"]},
+    {"id": "gcc", "command": "gcc", "args": ["--version"], "projects": ["P03"]},
+    {"id": "cargo", "command": "cargo", "args": ["--version"], "projects": ["P05"]},
+    {"id": "rustc", "command": "rustc", "args": ["--version"], "projects": ["P05"]},
+    {"id": "docker", "command": "docker", "args": ["--version"], "projects": ["P02", "P04"]},
+    {"id": "docker-daemon", "command": "docker", "args": ["info", "--format", "{{.ServerVersion}}"], "projects": ["P02", "P04"], "require_stdout": true},
+    {"id": "nvidia-smi", "command": "nvidia-smi", "args": ["--query-gpu=index,name,memory.total,memory.used", "--format=csv,noheader,nounits"], "projects": ["P05"], "optional": true}
+  ],
+  "projects": {
+    "P01": {
+      "name": "micrograd",
+      "root": "Projects/engine/01_micrograd",
+      "interpreter": {"via": "uv", "version": "3.12"},
+      "files": [],
+      "notes": "纯 Python 教学工程；使用 uv 管理的 Python 3.12，无独立 venv/lock"
+    },
+    "P02": {
+      "name": "enterprise-agent-rag",
+      "root": "Projects/engine/02_enterprise-agent-rag",
+      "interpreter": {"path": "Projects/engine/02_enterprise-agent-rag/backend/.venv/Scripts/python.exe"},
+      "files": [
+        "Projects/engine/02_enterprise-agent-rag/backend/pyproject.toml",
+        "Projects/engine/02_enterprise-agent-rag/backend/uv.lock"
+      ],
+      "notes": "后端 venv 为 Python 3.10；历史 pytest 3 通过 23 失败，M01 核心仍未完成"
+    },
+    "P03": {
+      "name": "distributed-backend",
+      "root": "Projects/engine/03_distributed-backend",
+      "interpreter": null,
+      "files": ["Projects/engine/03_distributed-backend/go.mod"],
+      "notes": "M01 尚未开始；go.mod、Go/gcc 与 race 工具链待建立"
+    },
+    "P04": {
+      "name": "fullstack-db",
+      "root": "Projects/engine/04_fullstack-db",
+      "interpreter": null,
+      "files": [],
+      "not_ready": "尚无依赖锁、迁移与测试；M01 前先建立隔离数据库和最小验收",
+      "notes": "公共基础设施的数据库隔离是后续开发前置条件"
+    },
+    "P05": {
+      "name": "RoboEval",
+      "root": "../05_Graduation/gradu_repo/project/RoboEval",
+      "interpreter": {"path": "../05_Graduation/gradu_repo/project/RoboEval/.venv/Scripts/python.exe"},
+      "files": ["../05_Graduation/gradu_repo/project/RoboEval/uv.lock"],
+      "notes": "实际仓库位于 05_Graduation/gradu_repo；M03 纯逻辑与 CPU SAPIEN 模拟，GPU 尚待复测"
+    }
+  }
+}

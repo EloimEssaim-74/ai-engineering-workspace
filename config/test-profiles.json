@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "profiles": {
+    "smoke": {
+      "description": "跨项目快速功能验证：P01 Value 单测 + P05 M03 纯逻辑（不启动 SAPIEN/GPU）",
+      "projects": {
+        "P01": {
+          "status": "active",
+          "task": "m01-smoke",
+          "argv": ["-B", "-m", "unittest", "discover", "-s", "tests", "-v"],
+          "timeout_seconds": 180
+        },
+        "P02": {
+          "status": "pending",
+          "reason": "M01 核心实现未完成；backend 历史 pytest 3 通过 23 失败"
+        },
+        "P03": {
+          "status": "pending",
+          "reason": "尚无代码、go.mod 与可用 Go/gcc 工具链"
+        },
+        "P04": {
+          "status": "pending",
+          "reason": "尚无依赖锁、迁移与可运行测试"
+        },
+        "P05": {
+          "status": "active",
+          "task": "m03-pure",
+          "argv": ["-B", "-u", "tests/m03.py"],
+          "timeout_seconds": 180
+        }
+      }
+    },
+    "integration": {
+      "description": "本地集成验证：P01 单测 + P05 M03 --sim（SAPIEN CPU，不启用 GPU）",
+      "projects": {
+        "P01": {
+          "status": "active",
+          "task": "m01-smoke",
+          "argv": ["-B", "-m", "unittest", "discover", "-s", "tests", "-v"],
+          "timeout_seconds": 180
+        },
+        "P05": {
+          "status": "active",
+          "task": "m03-sim",
+          "argv": ["-B", "-u", "tests/m03.py", "--sim"],
+          "timeout_seconds": 300
+        }
+      }
+    }
+  }
+}
