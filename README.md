@@ -1,6 +1,6 @@
 # 全栈与数据库工程
 
-当前仅有目录与协作约定，尚无启动命令。对应 B2 React 和 B3 数据库。
+M01 契约已定稿。M02 [PostgreSQL 迁移与验收](db/README.md) 已编写，实库待验，尚无 HTTP 服务。对应 B2 React 和 B3 数据库。
 
 以 [t06 记账本](../../f01_labs/t06_ledger_app/README.md) 为只读参考。暂定 React + TypeScript、FastAPI 和 PostgreSQL。原练习使用 SQLite，不能据此推定 PostgreSQL 验证通过。
 

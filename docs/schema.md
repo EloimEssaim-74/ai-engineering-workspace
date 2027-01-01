@@ -1,6 +1,6 @@
 # 数据库 Schema 契约（PostgreSQL）
 
-状态：**M01 设计契约**。尚未建库、未写迁移、未执行任何 DDL；本文与 [api.md](./api.md) 是 M02 迁移与 M03 实现的共同来源。字段与表约束的逐项映射见 [examples/field_mapping.json](../examples/field_mapping.json)，由 [examples/validate_examples.py](../examples/validate_examples.py) 自动核对约束名与文档一致。
+状态：**M01 设计契约**。已写 [迁移 001](../db/README.md)，未执行 DDL；本文与 [api.md](./api.md) 是 M02 迁移与 M03 实现的共同来源。字段与表约束的逐项映射见 [examples/field_mapping.json](../examples/field_mapping.json)，由 [examples/validate_examples.py](../examples/validate_examples.py) 自动核对约束名与文档一致。
 
 范围：单用户单账本的两张表——`expenses`（支出）与 `expense_audit`（审计快照）。PostgreSQL 版本、数据库名、角色、端口与连接方式在 M02 核实本机 Docker/psql 后确定并写回，本文不写凭据。SQL 使用 PostgreSQL 语法（身份列需 10+）；若 M02 查证本机可用版本更旧，必须先修订本文再落地迁移。
 
@@ -39,7 +39,7 @@ CREATE TABLE expenses (
     CONSTRAINT expenses_amount_cents_positive CHECK (amount_cents BETWEEN 1 AND 100000000),
     CONSTRAINT expenses_spent_on_not_future CHECK (spent_on <= (now() AT TIME ZONE 'Asia/Shanghai')::date),
     CONSTRAINT expenses_note_length CHECK (note IS NULL OR char_length(note) BETWEEN 1 AND 200),
-    CONSTRAINT expenses_note_trimmed CHECK (note IS NULL OR note = btrim(note, E' \t\n\r\f\v'))
+    CONSTRAINT expenses_note_trimmed CHECK (note IS NULL OR note = btrim(note, E' \t\n\r\f\013'))
 );
 ```
 
@@ -81,7 +81,7 @@ CREATE TABLE expense_audit (
     CONSTRAINT expense_audit_amount_cents_positive CHECK (amount_cents BETWEEN 1 AND 100000000),
     CONSTRAINT expense_audit_spent_on_not_future CHECK (spent_on <= (now() AT TIME ZONE 'Asia/Shanghai')::date),
     CONSTRAINT expense_audit_note_length CHECK (note IS NULL OR char_length(note) BETWEEN 1 AND 200),
-    CONSTRAINT expense_audit_note_trimmed CHECK (note IS NULL OR note = btrim(note, E' \t\n\r\f\v')),
+    CONSTRAINT expense_audit_note_trimmed CHECK (note IS NULL OR note = btrim(note, E' \t\n\r\f\013')),
     CONSTRAINT expense_audit_idempotency_key_format CHECK (idempotency_key ~ '^[A-Za-z0-9._:-]{1,64}$'),
     CONSTRAINT expense_audit_payload_sha256_format CHECK (payload_sha256 ~ '^[0-9a-f]{64}$')
 );
@@ -145,7 +145,7 @@ M02 必须在隔离测试库从空库完成 DDL 落地并实测以下条目；�
 
 1. 空库升级 → 回退 → 再升级，两次升级后表、列、命名约束、索引完全一致（与本文 DDL 对照）。
 2. 负金额与零金额插入 `expenses`/`expense_audit` 被 `expenses_amount_cents_positive` / `expense_audit_amount_cents_positive` 拒绝。
-3. `amount_cents > 100000000`、未来 `spent_on`、非法 `idempotency_key`/`payload_sha256`、超长 `note` 均被对应 CHECK 拒绝。
+3. `amount_cents > 100000000`、未来 `spent_on`、非法 `idempotency_key`/`payload_sha256`、超长 `note` 被对应 CHECK 或列长度限制拒绝。
 4. 插入引用不存在 `expense_id` 的 `expense_audit` 行被 `expense_audit_expense_id_fkey` 拒绝（无孤立审计行）。
 5. 同一 `idempotency_key` 第二次插入被 `expenses_idempotency_key_unique` 拒绝；同一 `expense_id` 第二条 `expense_created` 审计被 `expense_audit_expense_event_unique` 拒绝。
 6. 删除仍有审计的支出被 `ON DELETE RESTRICT` 拒绝。
@@ -162,5 +162,5 @@ M02 必须在隔离测试库从空库完成 DDL 落地并实测以下条目；�
 ## 9. 未决与未知
 
 - 本机 Docker 守护进程连接与 `psql` 可用性：此前未能验证，M02 前必须重新核实。
-- PostgreSQL 具体版本、数据库名、端口、是否预置镜像：M02 决定并写回交接。
+- 目标 PostgreSQL 16，p04_dev 使用 55404，p04_test 不发布端口。实际版本和镜像待确认。
 - M06 是否新增列表索引：待 M06 对照实验后决定。

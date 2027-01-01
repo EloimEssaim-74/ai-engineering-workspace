@@ -22,3 +22,13 @@
 - 未验证/阻塞：本机 `psql` 此前缺失、Docker 守护进程连接此前未验证，**均未重新核实，不得写成已通过**；M01 文档与样例不依赖 psql/Docker。无依赖锁、无迁移、无服务代码、无真实接口/并发/回滚测试记录、无数据库实验记录。
 - 下一步（M02，需另行 claim 后才开始）：核实本机 Docker/psql、PostgreSQL 版本与隔离测试库 → 在 `infra/`、`db/` 写本地 PostgreSQL 与迁移 → 按 `schema.md` 落地并验证空库升级/回退/再升级、负金额与孤立审计被拒、唯一约束与事务回滚。M06 再比较列表索引前后执行计划、缓冲区与耗时；当前不预建列表索引。
 - Git/relay：M01 文件本地提交于 `feat/m01-contract`（提交信息 `M01: 定稿账本 API 与 schema 契约及样例`），未推送；relay P04 本轮 save 后 release。根 `HANDOFF.md` 与 Vault 首页未改（本轮范围仅 M01 文档、样例与本交接，汇总交 CTRL）。
+
+## 2027-01-01 · CTRL 汇总 · M02 阻塞
+
+基线 41293c4，分支 feat/m02-postgres。助手编写 infra/pg.py、db/001.*.sql、db/check.sql 和迁移说明。契约仅修正垂直制表符 SQL 写法为八进制 013，保留字母 v。API 不变。审查覆盖测试资源隔离、空表回退保护和 M06 索引边界。
+
+Windows 本机，CPython 3.13，results/m02-20270101220941/ 下 static.log 退出 0（13 样例、映射与 DDL 文本一致），test.log 退出 1（docker run 连接 desktop-linux 管道被拒，尚未创建容器）。default 管道也拒绝访问，未找到本机 postgres.exe、initdb.exe 或 psql，软件源 DNS 不可用。无真实 SQL 成败证据，版本、冷启动及重复启动待验。无用户数据、P02 资源操作或远端操作。
+
+下一步在可访问本机 Docker 且已备镜像的执行环境按 [说明](../db/README.md) 重跑并保存两轮证据。工程 C 未通过，个人 D 未验。M03 须等待 M02 实库通过，再另行领取，单事务写入支出及审计，唯一冲突回滚后按指纹读取。未开发接口和前端。
+
+CTRL 请同步任务池、看板、根与分区交接、Vault 首页，P04 单仓不写共享路径。变更记录见本节。无课程、知识卡、Zotero 更新，无可计入简历的实测结论。性能评估留 M06。

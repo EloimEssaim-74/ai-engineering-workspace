@@ -1,0 +1,27 @@
+# 账本迁移 001
+
+在 P04 根目录使用 Python 3.11+ 标准库、Docker Desktop 的 desktop-linux 上下文和本地 postgres:16-bookworm 镜像。启动器不下载镜像。仅使用合成数据。测试不依赖开发库。
+
+~~~powershell
+python -X utf8 infra/pg.py static
+$run = New-Item -ItemType Directory "results/m02-$(Get-Date -Format yyyyMMddHHmmss)"
+python -X utf8 -u infra/pg.py test *> "$run/test.log"
+$LASTEXITCODE
+~~~
+
+test 启动两个顺序独立的 p04_test 实例，各用随机容器名、临时文件系统、随机口令，无宿主端口。每次检查空库、升级、系统目录、回退、再次升级、正常写入与 SQLSTATE、回滚后空表。比较两轮结构，最后一行应为 PASS independent rebuilds 且退出 0。仅停止本次新建的测试容器，退出时自动回收。固定夹具，无随机业务种子。超长备注由 varchar(200) 在 CHECK 前拒绝，预期 22001。
+
+开发容器 p04-ledger-dev 绑定 127.0.0.1:55404，数据库 p04_dev，初始化角色 p04。开发口令通过当前进程环境提供，不进仓库。开发容器保留自身数据，测试不挂载该卷。
+
+~~~powershell
+$env:P04_PASSWORD = Read-Host -MaskInput 'P04 local password'
+python infra/pg.py init
+python infra/pg.py up
+python infra/pg.py down
+python infra/pg.py up
+python infra/pg.py rebuild
+python infra/pg.py stop
+python infra/pg.py start
+~~~
+
+init 只执行一次，恢复用 start。版本 001 仅支持空库到两表的单步迁移，按编号成对维护 up/down，重复升级会报错。回退锁表后检查库名与空表，有数据则中止。rebuild 分两次事务执行 down 和 up，若后者失败，修复后从 up 恢复。禁止对个人账本执行。四个基础索引由主键和唯一约束生成，列表索引留到 M06。
