@@ -8,3 +8,6 @@
 
 ## 跨端协作
 [Codex 与 DeepSeek Harness 接续协议](00_control/relay.md)。先运行 ./relay.ps1 show CTRL 和 ./relay.ps1 history CTRL。
+
+## 工程分区
+在工程根运行 ./parallel.ps1 status 或 check，详见 [独立窗口](../../Workspaces/README.md)。项目仅更新自己的交接，由 CTRL 汇总跨仓记录。
