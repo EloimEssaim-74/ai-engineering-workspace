@@ -12,39 +12,39 @@
   "projects": [
     {
       "id": "P01",
-      "display": "P01 · 微积分 M01：共享图与重复反传独立实现",
+      "display": "P01 · 自动微分",
       "path": "01_micrograd",
       "goal": "S4",
-      "stage": "M00",
+      "stage": "M01 C通过",
       "hours": 10,
-      "task": "先写 x*x 与共享节点反传测试，再实现 Value"
+      "task": "M02 中心差分与错符号反例，另验重复反传解释"
     },
     {
       "id": "P02",
-      "display": "P02 · 知识库 M01：BGE 编码与检索验证",
+      "display": "P02 · 企业知识库",
       "path": "02_enterprise-agent-rag",
       "goal": "S4",
-      "stage": "M00",
+      "stage": "M02 部分通过",
       "hours": 14,
-      "task": "独立实现 BGE，验证缺模型、前缀、512 维、批次顺序"
+      "task": "补 PostgreSQL RLS、重建与 FastAPI 合同，暂缓 M03"
     },
     {
       "id": "P03",
-      "display": "P03 · 分布式 M01：Go RPC 幂等提交",
+      "display": "P03 · 分布式服务",
       "path": "03_distributed-backend",
       "goal": "S3",
-      "stage": "M00",
+      "stage": "M02 C通过",
       "hours": 8,
-      "task": "验证 Go race，定义 Submit/Get 幂等冲突并测并发"
+      "task": "M03 双 worker 失联重派，拒绝迟到结果"
     },
     {
       "id": "P04",
-      "display": "P04 · 全栈账本 M01：API 与迁移契约",
+      "display": "P04 · 全栈账本",
       "path": "04_fullstack-db",
       "goal": "S3",
-      "stage": "M00",
+      "stage": "M02 实库阻塞",
       "hours": 6,
-      "task": "核对 t06 锁，起草账本 API，测金额非法与迁移回滚"
+      "task": "隔离 PostgreSQL 两轮升降级、约束与回滚，暂缓 M03"
     },
     {
       "id": "P05",

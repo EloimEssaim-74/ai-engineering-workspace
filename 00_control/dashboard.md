@@ -2,10 +2,10 @@
 
 |项目|阶段|目标|小时|本周验收|
 |---|---|---|---:|---|
-|[P01 · 微积分 M01：共享图与重复反传独立实现](../01_micrograd/docs/handoff.md)|M00|S4|10|先写 x*x 与共享节点反传测试，再实现 Value|
-|[P02 · 知识库 M01：BGE 编码与检索验证](../02_enterprise-agent-rag/docs/handoff.md)|M00|S4|14|独立实现 BGE，验证缺模型、前缀、512 维、批次顺序|
-|[P03 · 分布式 M01：Go RPC 幂等提交](../03_distributed-backend/docs/handoff.md)|M00|S3|8|验证 Go race，定义 Submit/Get 幂等冲突并测并发|
-|[P04 · 全栈账本 M01：API 与迁移契约](../04_fullstack-db/docs/handoff.md)|M00|S3|6|核对 t06 锁，起草账本 API，测金额非法与迁移回滚|
+|[P01 · 自动微分](../01_micrograd/docs/handoff.md)|M01 C通过|S4|10|M02 中心差分与错符号反例，另验重复反传解释|
+|[P02 · 企业知识库](../02_enterprise-agent-rag/docs/handoff.md)|M02 部分通过|S4|14|补 PostgreSQL RLS、重建与 FastAPI 合同，暂缓 M03|
+|[P03 · 分布式服务](../03_distributed-backend/docs/handoff.md)|M02 C通过|S3|8|M03 双 worker 失联重派，拒绝迟到结果|
+|[P04 · 全栈账本](../04_fullstack-db/docs/handoff.md)|M02 实库阻塞|S3|6|隔离 PostgreSQL 两轮升降级、约束与回滚，暂缓 M03|
 |[P05 · RoboEval M03.1：判定器接入 worker](../../../../05_Graduation/gradu_repo/docs/handoff.md)|M02.9|S4|16|定义 Reach、Push 成功与超时条件，CPU 取帧演示并留日志|
 
 ## GitHub 总远端库
