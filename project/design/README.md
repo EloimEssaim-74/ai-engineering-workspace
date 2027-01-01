@@ -1,6 +1,8 @@
-# RoboEval · 第一次设计基线
+# RoboEval · 架构基线 02
 
-[浅色前端演示](prototype/index.html) · [产品](06-frontend-product.md) · [视觉](07-design-system.md) · [工作台](08-workbench-design.md) · [工程](09-frontend-architecture.md) · [API 映射](10-api-mapping.md)。[Dragonfly](dragonfly/index.html) 和浅色演示依赖 prototype-v0 归档资源。正式工程见 [Vue 前端](../RoboEval/frontend/README.md)。以下为首次设计基线。范围到 V1/V2 实验主链的接口设计。没有可部署的服务。V3/V4 仅定义扩展方向。
+[迁移报告](architecture/00-technology-migration.md) · [架构导航](architecture/README.md) · [20 页图集](architecture/atlas.pdf) · [Mermaid 源图](architecture/atlas.md)
+
+[浅色前端演示](prototype/index.html) · [产品](06-frontend-product.md) · [视觉](07-design-system.md) · [工作台](08-workbench-design.md) · [工程](09-frontend-architecture.md) · [API 映射](10-api-mapping.md)。[Dragonfly](dragonfly/index.html) 和浅色演示依赖 prototype-v0 归档资源。正式工程见 [Vue 前端](../RoboEval/frontend/README.md)。下表保留首版交付边界。范围到 V1/V2 实验主链的接口设计。没有可部署的服务。V3/V4 仅定义扩展方向。
 
 | 设计阶段 | 成果 | 可用于论文 | 后续应留存的证据 |
 |---|---|---|---|
@@ -31,3 +33,21 @@
 5. V3 先验收仿真专家数据离线训练，换臂和换引擎可延期。V4 真机评测另行评审。
 
 本机在仓库根用 Python 3.12 和 jsonschema 4 执行 python -B project/design/check.py。采用 SQLite 内存库和合成样例。检查范围不含 HTTP 网络、完整 OpenAPI 元规范、物理仿真或真实并发。TeX 使用 XeLaTeX 或 Tectonic，优先本机缓存字体，缺失时需完整 Fandol 字体包。
+
+## 基线 02 复核与导出
+
+2027-01-01 Windows 本机验证。工作目录 project/RoboEval。下列工具使用项目外层 _work 缓存，未更改前端或仿真依赖。
+
+~~~powershell
+pnpm.cmd --dir frontend contract
+uv run --no-project --python 3.12 --with 'jsonschema>=4,<5' python -B ../design/check.py
+uv run --no-project --python 3.12 --with openapi-spec-validator python -m openapi_spec_validator ../design/openapi.json
+npm.cmd install --prefix ../_work/migration-tools --ignore-scripts mermaid@11.17.2 playwright-core@1.66.1
+node ../design/render-atlas.cjs
+tectonic --outdir ../design ../design/01-product.tex
+tectonic --outdir ../design ../design/02-architecture.tex
+~~~
+
+导出依赖本机 Edge 与 TeX 字体。先生成图集再编译总体架构，第二页内嵌 A01。此次使用本机 Tectonic 离线缓存，先在临时目录核对页面再更新 PDF。图集 20 页，产品 1 页，总体架构 2 页。
+
+OpenAPI 3.1 格式检查、SQLite 内存库与载荷用例、13 条路径与页面映射、TypeScript 路径集合、8 种运行状态、10 条合法迁移、SSE 事件引用、架构与 ADR 相对链接均通过。前端 lint、3 项单测、类型检查与构建、1 项 Edge Demo 用例通过。未验证在线 SSE、鉴权、容器部署、分布式执行或训练性能。

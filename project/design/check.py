@@ -66,3 +66,34 @@ for bad in [dict(train, command='custom'), dict(train, seed=-1),
             dict(evaluation, models=['m1','m1']), dict(evaluation, models=['m1'])]:
     assert not v.is_valid(bad)
 print(sys.version.split()[0], sqlite3.sqlite_version, len(api['paths']), 'paths: SQL and payload checks passed')
+
+# Cross-document checks: use the committed schema and generated client, never a live database.
+import re
+
+paths = api["paths"]
+mapped = {(method.lower(), path) for method, path in
+          re.findall(r"(GET|POST) (/[a-zA-Z0-9/{}_-]+)", read("10-api-mapping.md"))}
+operations = {(method, path) for path, methods in paths.items() for method in methods}
+assert mapped == operations, mapped ^ operations
+client = read("../RoboEval/frontend/src/api/generated.ts")
+assert set(re.findall(r'^    "(/[^"]+)": \{', client, re.M)) == set(paths)
+states = set(schemas["Run"]["properties"]["status"]["enum"])
+ddl = read("schema.sql")
+sql_states = re.search(r"CHECK\(status IN \(([^)]+)\)", ddl)[1]
+assert states == set(re.findall(r"'([A-Z]+)'", sql_states))
+assert states == set(re.findall(r'"([A-Z]+)"', re.search(r"status: [^;]+;", client)[0]))
+atlas = read("architecture/atlas.md")
+assert re.findall(r"^## A(\d\d) ", atlas, re.M) == [f"{i:02}" for i in range(1,21)]
+state_chart = atlas.split("## A10 ")[1].split("## A11 ")[0]
+edges = set(re.findall(r"^ +([A-Z]+) --> ([A-Z]+)", state_chart, re.M))
+sql_edges = {(a, b) for a, targets in re.findall(r"OLD.status='([A-Z]+)' AND NEW.status IN \(([^)]+)\)", ddl)
+             for b in re.findall(r"'([A-Z]+)'", targets)}
+assert edges == sql_edges and len(edges) == 10
+stream = paths["/runs/{id}/events/stream"]["get"]
+assert stream["responses"]["200"]["content"]["text/event-stream"]["x-event-schema"]["$ref"] == "#/components/schemas/Event"
+assert "text/event-stream" in client and "streamRunEvents" in client
+for doc in [*root.glob("architecture/*.md"), *root.glob("adr/*.md")]:
+    for link in re.findall(r"\]\(([^)]+)\)", doc.read_text(encoding="utf8")):
+        if not link.startswith("https://"):
+            assert (doc.parent / link.split("#")[0]).exists(), (doc, link)
+print("Mapping, TypeScript, SSE, 8 states, 10 transitions, 20 diagrams and local links passed")

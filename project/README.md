@@ -2,11 +2,11 @@
 
 [正式前端](RoboEval/frontend/README.md) · [Dragonfly 原型](design/dragonfly/index.html)
 
-[首版设计资料与验证入口](design/README.md) · 需求、架构、领域与包、数据库、API 和进程通信。
+[架构基线与验证入口](design/README.md) · 需求、架构、领域与包、数据库、API 和进程通信。
 
-[技术定向 v0.2](RoboEval-technical-direction.md) 记录 V1 至 V4 范围与决策。目标为三月交付 V2。以下说明仅对应当前静态原型。
+[技术定向 v0.3](RoboEval-technical-direction.md) 记录 V1 至 V4 范围与决策。目标为三月交付 V2。以下说明仅对应当前静态原型。
 
-[软件设计 v0.1](RoboEval-software-design.md) 定义版本审核、实验运行、模块接口与验收场景，尚未实现。
+[软件设计 v0.2](RoboEval-software-design.md) 定义版本审核、实验运行、模块接口与验收场景，尚未实现。
 
 用 Edge 或 Chrome 直接打开 [design/prototype-v0/index.html](design/prototype-v0/index.html)，启用 WebGL。推荐 1600 × 960。依赖均在本地，无需安装包或启动服务。
 

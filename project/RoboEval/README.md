@@ -1,6 +1,6 @@
 # RoboEval · V2 本地开发
 
-当前分支 feature/m02-9-rust-executor。[M02.9 运行、接口与实测](docs/m029.md)。完整双臂模型、固定底盘单臂任务入口已完成 M02.1–7。参阅 [开发索引](docs/xlerobot/01-requirements.md)、[准备资产](docs/xlerobot/02-asset-management.md)、[窗口手测](docs/xlerobot/06-manual-testing.md)和[自动化报告](docs/xlerobot/07-validation-report.md)。
+[V2–V4 技术迁移](../design/architecture/README.md) · [M02.9 运行、接口与实测](docs/m029.md)。完整双臂模型、固定底盘单臂任务入口已完成 M02.1–7。参阅 [开发索引](docs/xlerobot/01-requirements.md)、[准备资产](docs/xlerobot/02-asset-management.md)、[窗口手测](docs/xlerobot/06-manual-testing.md)和[自动化报告](docs/xlerobot/07-validation-report.md)。
 
 在 Windows PowerShell 7 中以本目录为工作目录。使用本地 Git，不依赖 GitHub。main 的 3832e8a 是前端定型基线，后续运行时开发在 feature/v2-runtime。
 
@@ -32,4 +32,4 @@ pnpm.cmd --dir frontend e2e
 
 ## 部署计划
 
-V2 先在 Windows 贯通 Flask、SQLite 与本地执行进程，再为静态前端和控制服务提供 Docker 部署。仿真执行端先保留在 Windows 主机，容器化前单独验证渲染与资产路径。V3 用 Compose 编排，多机调度或高可用需求明确后再评估 Kubernetes。
+V2 先在 Windows 贯通 Rust API、SQLite 与本地执行进程，再为静态前端和控制服务提供 Docker 部署。仿真执行端先保留在 Windows 主机，容器化前单独验证渲染与资产路径。V3 用 Compose 编排，多机调度或高可用需求明确后再评估 Kubernetes。

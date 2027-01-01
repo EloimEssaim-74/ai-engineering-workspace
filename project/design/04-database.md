@@ -1,5 +1,7 @@
 # 04 SQLite 数据设计
 
+Rust 应用层独占业务写入，Python 只提交执行事实。V2 保留现有 DDL，暂停写 phase。V3 多设备、重试及可选 PostgreSQL 迁移须先通过[数据迁移检查](architecture/09-data-architecture.md)。
+
 以 [schema.sql](schema.sql) 为字段、索引和外键定义。版本 1 只在新库执行，每个连接开启 foreign_keys。ID 由服务生成，时间统一 UTC，created 同秒按 id 排序。p、u、r 分别指项目、用户、版本。资源名称仅展示，授权依据 ID 和成员状态。
 
 | 表 | 关键约束及用途 |

@@ -1,5 +1,7 @@
 # 03 领域模型与模块设计
 
+[Cargo 模块与端口](architecture/05-rust-platform.md) · [uv 与算法接口](architecture/06-python-runtime.md) · [Vue 功能分层](architecture/07-vue-frontend.md)
+
 ## 用一个问题检验模型
 
 要解释一次 Push 成功率，沿评测 Run 找协议快照、逐回合结果及输入检查点。由检查点反查 Attempt、训练 Run、获批版本和参数。评分来源与训练来源分开保留，训练曲线不能替代评测结果。
@@ -35,23 +37,23 @@ Task 描述目标、成功条件与奖励，Environment 提供物理步进，Emb
 | 包 | 公开操作 | 不允许的依赖 |
 |---|---|---|
 | frontend/features | project、run、compare、preview，通过 api client 交互 | 数据库、执行端文件路径 |
-| web | 路由、会话、DTO、错误翻译 | 直接启动进程 |
+| Rust api | 路由、会话、DTO、错误翻译 | 直接启动进程 |
 | application | SubmitRun、ClaimNext、StopRun、FinalizeRun，组合事务和权限 | 具体 GPU 库 |
-| domain | Release.canExecute、Run.transition、Protocol.validate | Flask、SQL、文件 IO |
+| domain | Release.canExecute、Run.transition、Protocol.validate | Axum、SQL、文件 IO |
 | ports | UnitOfWork、RunRepository、RuntimeGateway、ArtifactStore | 实现包 |
-| infrastructure | SQLite、只读快照、本机进程、存储 | 页面逻辑 |
+| Rust infrastructure | SQLite、只读快照、本机进程、存储 | 页面逻辑 |
 | contracts | 命令、事件、能力描述版本 | 框架专属对象 |
-| runtime | 加载清单、生命周期、心跳、产物发布 | 控制库写权限 |
+| Python SDK | 加载清单、生命周期、心跳、产物发布 | 控制库写权限 |
 | plugins | PPO、外部项目、仿真、设备与指标 | Web 路由 |
 
 ```mermaid
 flowchart LR
-  web --> application
+  web["Rust API"] --> application["Rust 应用服务"]
   application --> domain
   application --> ports
   infrastructure --> ports
   infrastructure --> contracts
-  runtime --> contracts
+  runtime["Python SDK"] --> contracts["版本化 JSONL"]
   plugins --> SPI["运行时插件协议"]
   runtime --> SPI
 ```
