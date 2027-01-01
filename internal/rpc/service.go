@@ -1,8 +1,4 @@
-// Package rpc implements the M01 in-memory task coordinator and its HTTP/JSON adapter.
-//
-// The coordinator is deliberately a single-process, in-memory service: there is no
-// persistence, worker execution, lease, or election in M01. All state is lost when
-// the process exits. See docs/api.md for the protocol contract.
+// Package rpc provides in-memory and persistent task coordinators.
 package rpc
 
 import (
@@ -16,6 +12,9 @@ import (
 	"io"
 	"reflect"
 	"sync"
+	"unicode/utf8"
+
+	"distributed-backend/internal/storage"
 )
 
 const (
@@ -62,7 +61,7 @@ type binding struct {
 	payload any
 }
 
-// coordinator is the in-memory implementation of Service.
+// coordinator publishes in memory after optional journal commit.
 //
 // Locking discipline:
 //   - mu guards tasks, bindings and inflight.
@@ -70,6 +69,7 @@ type binding struct {
 //   - While a key is being committed, its inflight channel lets other requests
 //     for the same key wait in a context-aware select instead of blocking.
 type coordinator struct {
+	journal  *storage.Journal
 	mu       sync.Mutex
 	tasks    map[string]Task
 	bindings map[string]binding
@@ -89,11 +89,40 @@ func newCoordinator() *coordinator {
 	}
 }
 
+// OpenService rebuilds both indexes before exposing any recovered state.
+func OpenService(dir string) (Service, error) {
+	c := newCoordinator()
+	j, err := storage.Open(dir, func(r storage.Record) error {
+		raw, err := hex.DecodeString(r.ID)
+		if err != nil || len(raw) != taskIDBytes || hex.EncodeToString(raw) != r.ID || !validKey(r.Key) {
+			return errors.New("invalid task identity")
+		}
+		value, err := decodeJSONValue(r.Payload)
+		if err != nil {
+			return err
+		}
+		if _, ok := c.tasks[r.ID]; ok {
+			return errors.New("duplicate task id")
+		}
+		c.tasks[r.ID] = Task{TaskID: r.ID, Status: statusPending, Payload: r.Payload}
+		c.bindings[r.Key] = binding{taskID: r.ID, payload: value}
+		return nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	c.journal = j
+	return c, nil
+}
+
+func validKey(key string) bool {
+	return len(key) > 0 && len(key) <= maxKeyBytes && utf8.ValidString(key)
+}
+
 // Submit atomically binds key to payload or reuses the existing binding.
 //
 // Cancellation semantics (docs/api.md section 6):
-//   - A context already done, or canceled before the task is inserted into
-//     c.tasks, makes Submit return ctx.Err() without writing state.
+//   - A context already done, or canceled before the final pre-publication check, makes Submit return ctx.Err() without writing state.
 //   - A waiter for a key currently being committed leaves through ctx.Done()
 //     within a bound; it never blocks on the owner's lifetime.
 //   - Once the task is committed, a later cancellation does not roll it back.
@@ -101,7 +130,7 @@ func (c *coordinator) Submit(ctx context.Context, key string, payload json.RawMe
 	if err := ctx.Err(); err != nil {
 		return SubmitResult{}, err
 	}
-	if len(key) < 1 || len(key) > maxKeyBytes {
+	if !validKey(key) {
 		return SubmitResult{}, fmt.Errorf("%w: idempotency key must be 1-%d bytes", ErrInvalidRequest, maxKeyBytes)
 	}
 	value, err := decodeJSONValue(payload)
@@ -147,8 +176,16 @@ func (c *coordinator) Submit(ctx context.Context, key string, payload json.RawMe
 			return SubmitResult{}, fmt.Errorf("rpc: generate task id: %w", idErr)
 		}
 
+		// Disk I/O must not block canceled waiters. After publication both
+		// indexes must be installed even if the client has disconnected.
+		if c.journal != nil {
+			if err := c.journal.Commit(ctx, key, id, stored); err != nil {
+				c.finish(key, wait)
+				return SubmitResult{}, err
+			}
+		}
 		c.mu.Lock()
-		if err := ctx.Err(); err != nil {
+		if err := ctx.Err(); c.journal == nil && err != nil {
 			// Canceled before the commit point: release the key without writing.
 			delete(c.inflight, key)
 			close(wait)

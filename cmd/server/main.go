@@ -1,7 +1,4 @@
-// Command server runs the M01 in-memory task coordinator over HTTP/JSON.
-//
-// It is a single-process, loopback-only development server: state is in memory
-// and there is no persistence, worker execution, or election. See docs/api.md.
+// Command server runs the task coordinator over HTTP/JSON.
 package main
 
 import (
@@ -27,12 +24,13 @@ const (
 
 func main() {
 	addr := flag.String("addr", defaultAddr, "listen address (loopback recommended)")
+	dir := flag.String("data", "tasks.db", "dedicated task directory (empty for ephemeral mode)")
 	flag.Parse()
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
-	if err := serve(ctx, *addr, os.Stderr); err != nil {
+	if err := servePersistent(ctx, *addr, os.Stderr, *dir); err != nil {
 		fmt.Fprintln(os.Stderr, "server:", err)
 		os.Exit(1)
 	}
@@ -43,6 +41,18 @@ func main() {
 // A listen failure (for example, the port is already bound by another instance)
 // returns a non-nil error without disturbing the first instance.
 func serve(ctx context.Context, addr string, logW io.Writer) error {
+	return servePersistent(ctx, addr, logW, "")
+}
+
+func servePersistent(ctx context.Context, addr string, logW io.Writer, dir string) error {
+	svc := rpc.NewService()
+	if dir != "" {
+		var err error
+		svc, err = rpc.OpenService(dir)
+		if err != nil {
+			return fmt.Errorf("open task journal: %w", err)
+		}
+	}
 	ln, err := net.Listen("tcp", addr)
 	if err != nil {
 		return err
@@ -50,7 +60,7 @@ func serve(ctx context.Context, addr string, logW io.Writer) error {
 	fmt.Fprintf(logW, "listening on %s\n", ln.Addr())
 
 	srv := &http.Server{
-		Handler:           rpc.NewHandler(rpc.NewService()),
+		Handler:           rpc.NewHandler(svc),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 	errCh := make(chan error, 1)
