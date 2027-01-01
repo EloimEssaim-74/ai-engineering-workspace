@@ -42,6 +42,21 @@ class BenchRobot(Xlerobot):
 
 
 class Bench(EmptyEnv):
+    def _setup_viewer(self):
+        from sapien.wrapper.pinocchio_model import PinocchioModel
+        from sapien.utils.viewer.path_window import PathWindow
+        from sapien.utils.viewer.transform_window import TransformWindow
+
+        if PinocchioModel is None:
+            # TransformWindow creates IK even when its IK checkbox is off.
+            # PathWindow requires TransformWindow. Leave shared defaults intact.
+            self._viewer.plugins = [
+                p for p in self._viewer.plugins
+                if not isinstance(p, (TransformWindow, PathWindow))
+            ]
+            print("Pinocchio unavailable: Transform and Path panels disabled.")
+        super()._setup_viewer()
+
     @property
     def _default_human_render_camera_configs(self):
         pose = sapien_utils.look_at([1.55, -1.3, 1.45], [0, 0, .68])

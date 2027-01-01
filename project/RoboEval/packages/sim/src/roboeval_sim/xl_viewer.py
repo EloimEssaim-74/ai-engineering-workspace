@@ -45,6 +45,17 @@ def main():
             viewer.set_camera_pose(e._human_render_cameras[camera].camera.global_pose[0].sp)
 
         position()
+        if args.smoke:
+            # Exercise the same selection callbacks as a viewport click.
+            for name in ("Fixed_Jaw", "Fixed_Jaw_2", "base_link"):
+                entity = e.links[name]._objs[0].entity
+                viewer.select_entity(entity)
+                e.render_human()
+                if viewer.selected_entity != entity:
+                    raise RuntimeError(f"selection failed: {name}")
+                print("Selected", name)
+            viewer.select_entity(None)
+            e.render_human()
         print(HELP)
         arm, joint = ARM, ARM[0]
         playing = False
