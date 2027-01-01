@@ -32,3 +32,7 @@ Windows 本机，CPython 3.13，results/m02-20270101220941/ 下 static.log 退�
 下一步在可访问本机 Docker 且已备镜像的执行环境按 [说明](../db/README.md) 重跑并保存两轮证据。工程 C 未通过，个人 D 未验。M03 须等待 M02 实库通过，再另行领取，单事务写入支出及审计，唯一冲突回滚后按指纹读取。未开发接口和前端。
 
 CTRL 请同步任务池、看板、根与分区交接、Vault 首页，P04 单仓不写共享路径。变更记录见本节。无课程、知识卡、Zotero 更新，无可计入简历的实测结论。性能评估留 M06。
+
+### 2027-01-01 22:24 · P04 M02 权限复测
+
+基线 a558c4c。Python 3.13 -X utf8 -u infra/pg.py test 退出 1，见 results/retry-20270101222420/test.log。13 样例与 DDL 一致性通过，docker run 在创建容器之前被拒。两个本地 context 的 docker version 均失败，直接用 .NET NamedPipeClientStream 分别测试 docker_engine 与 dockerDesktopLinuxEngine，In 和 InOut 均 Access denied。whoami /groups 显示 docker-users 已启用，当前进程 Low Mandatory Level。疑似受限执行上下文，未确定具体 ACL 或权限变化时间。未调整主机权限。CTRL 请在普通桌面 PowerShell 核对 docker --context desktop-linux version 后按 db/README.md 重跑；C 阻塞、D 待验、M03 未放行。仅诊断，无接口、课程、简历或性能变化。
