@@ -1,0 +1,36 @@
+{
+  "id": "09_validation_missing_idempotency_key",
+  "description": "创建请求缺少 Idempotency-Key 请求头：必须拒绝，422，fields 键为 Idempotency-Key；不写库、不绑定幂等键。",
+  "contract_status": "not_executed",
+  "clock": {
+    "now_utc": "2027-01-01T12:00:00Z",
+    "business_timezone": "Asia/Shanghai",
+    "business_today": "2027-01-01"
+  },
+  "prior_state": {"expenses": [], "expense_audit": []},
+  "request": {
+    "method": "POST",
+    "path": "/expenses",
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "body": {
+      "amount_cents": 1250,
+      "spent_on": "2027-01-01",
+      "note": "缺少幂等键"
+    }
+  },
+  "expected": {
+    "status": 422,
+    "response_headers": {"Content-Type": "application/json; charset=utf-8"},
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "message": "请求参数不合法",
+      "fields": {
+        "Idempotency-Key": "缺少必需的 Idempotency-Key 请求头"
+      }
+    },
+    "db_delta": {"expenses": 0, "expense_audit": 0},
+    "idempotency_key_state": "unbound"
+  }
+}

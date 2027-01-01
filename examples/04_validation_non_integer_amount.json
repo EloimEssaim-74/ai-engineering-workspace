@@ -1,0 +1,37 @@
+{
+  "id": "04_validation_non_integer_amount",
+  "description": "金额为 JSON 数值 12.5（把 12.50 元误当成分/浮点提交）：非整数，必须拒绝，422，字段 amount_cents；样例说明 12.50 元应换算为 1250 分。",
+  "contract_status": "not_executed",
+  "clock": {
+    "now_utc": "2027-01-01T12:00:00Z",
+    "business_timezone": "Asia/Shanghai",
+    "business_today": "2027-01-01"
+  },
+  "prior_state": {"expenses": [], "expense_audit": []},
+  "request": {
+    "method": "POST",
+    "path": "/expenses",
+    "headers": {
+      "Content-Type": "application/json",
+      "Idempotency-Key": "non-integer-amount"
+    },
+    "body": {
+      "amount_cents": 12.5,
+      "spent_on": "2027-01-01",
+      "note": "十二元五角"
+    }
+  },
+  "expected": {
+    "status": 422,
+    "response_headers": {"Content-Type": "application/json; charset=utf-8"},
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "message": "请求参数不合法",
+      "fields": {
+        "amount_cents": "必须为 1 到 100000000 之间的整数（单位：分）"
+      }
+    },
+    "db_delta": {"expenses": 0, "expense_audit": 0},
+    "idempotency_key_state": "unbound"
+  }
+}

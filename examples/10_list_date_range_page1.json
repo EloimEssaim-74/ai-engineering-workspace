@@ -1,0 +1,84 @@
+{
+  "id": "10_list_date_range_page1",
+  "description": "日期过滤 2027-01-01..2027-01-01（含端点）命中 F1、F2、F3 共 3 条；limit=2、offset=0 取前 2 条：[F3, F2]；total 仍为 3（过滤后总数，不受分页影响）。",
+  "contract_status": "not_executed",
+  "clock": {
+    "now_utc": "2027-01-01T12:00:00Z",
+    "business_timezone": "Asia/Shanghai",
+    "business_today": "2027-01-01"
+  },
+  "prior_state": {
+    "expenses": [
+      {
+        "id": "11111111-1111-4111-8111-111111111111",
+        "idempotency_key": "fixture-0001",
+        "payload_sha256": "a789e9eb9dc748064f02ca773c51544d7d1889bd878acd8d48f9ba376b2d7ee5",
+        "amount_cents": 100,
+        "spent_on": "2027-01-01",
+        "note": null,
+        "created_at": "2027-01-01T04:00:00.000000Z"
+      },
+      {
+        "id": "22222222-2222-4222-8222-222222222222",
+        "idempotency_key": "fixture-0002",
+        "payload_sha256": "ab52db5f3d39b24109be67ced4db5e6910c3ef5013f1101b2822c03d3f3cfeac",
+        "amount_cents": 200,
+        "spent_on": "2027-01-01",
+        "note": "咖啡",
+        "created_at": "2027-01-01T05:00:00.000000Z"
+      },
+      {
+        "id": "33333333-3333-4333-8333-333333333333",
+        "idempotency_key": "fixture-0003",
+        "payload_sha256": "0323d460a9a5ad7387a163032d74e6f53e3a4c7676f4629506ee18f22aefb6f1",
+        "amount_cents": 300,
+        "spent_on": "2027-01-01",
+        "note": "晚饭",
+        "created_at": "2027-01-01T05:00:00.000000Z"
+      },
+      {
+        "id": "44444444-4444-4444-8444-444444444444",
+        "idempotency_key": "fixture-0004",
+        "payload_sha256": "d8f0444596e824c9497b694b4df9680955b14e6fdae3695adf85abb0f48ab8ca",
+        "amount_cents": 400,
+        "spent_on": "2026-12-31",
+        "note": "交通",
+        "created_at": "2027-01-01T06:00:00.000000Z"
+      }
+    ]
+  },
+  "request": {
+    "method": "GET",
+    "path": "/expenses",
+    "query": {
+      "date_from": "2027-01-01",
+      "date_to": "2027-01-01",
+      "limit": "2",
+      "offset": "0"
+    }
+  },
+  "expected": {
+    "status": 200,
+    "response_headers": {"Content-Type": "application/json; charset=utf-8"},
+    "body": {
+      "items": [
+        {
+          "id": "33333333-3333-4333-8333-333333333333",
+          "amount_cents": 300,
+          "spent_on": "2027-01-01",
+          "note": "晚饭",
+          "created_at": "2027-01-01T05:00:00.000000Z"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "amount_cents": 200,
+          "spent_on": "2027-01-01",
+          "note": "咖啡",
+          "created_at": "2027-01-01T05:00:00.000000Z"
+        }
+      ],
+      "total": 3
+    },
+    "db_delta": {"expenses": 0, "expense_audit": 0}
+  }
+}

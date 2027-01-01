@@ -1,0 +1,67 @@
+{
+  "description": "API 字段/规则到 PostgreSQL 表列与命名约束的映射；由 validate_examples.py 对照 docs/schema.md 的 DDL 校验约束名与列是否存在。",
+  "schema_doc": "../docs/schema.md",
+  "api_fields": {
+    "id": {
+      "rule": "服务端生成的 UUID 文本，36 字符小写带连字符",
+      "columns": [
+        {"table": "expenses", "column": "id", "not_null": true, "constraints": ["expenses_pkey"]},
+        {"table": "expense_audit", "column": "expense_id", "not_null": true, "constraints": ["expense_audit_expense_id_fkey"]}
+      ]
+    },
+    "Idempotency-Key": {
+      "rule": "请求头；1–64 字符，仅 A-Z a-z 0-9 . _ : -；区分大小写、不裁剪",
+      "columns": [
+        {"table": "expenses", "column": "idempotency_key", "not_null": true, "constraints": ["expenses_idempotency_key_unique", "expenses_idempotency_key_format"]},
+        {"table": "expense_audit", "column": "idempotency_key", "not_null": true, "constraints": ["expense_audit_idempotency_key_format"]}
+      ]
+    },
+    "payload_sha256": {
+      "rule": "规范化载荷的 SHA-256，小写十六进制 64 字符；由 amount_cents/spent_on/规范化 note 派生，不属于 API 响应",
+      "columns": [
+        {"table": "expenses", "column": "payload_sha256", "not_null": true, "constraints": ["expenses_payload_sha256_format"]},
+        {"table": "expense_audit", "column": "payload_sha256", "not_null": true, "constraints": ["expense_audit_payload_sha256_format"]}
+      ]
+    },
+    "amount_cents": {
+      "rule": "JSON 整数，1..100000000，单位分",
+      "columns": [
+        {"table": "expenses", "column": "amount_cents", "not_null": true, "constraints": ["expenses_amount_cents_positive"]},
+        {"table": "expense_audit", "column": "amount_cents", "not_null": true, "constraints": ["expense_audit_amount_cents_positive"]}
+      ]
+    },
+    "spent_on": {
+      "rule": "有效日期 YYYY-MM-DD，且不晚于 Asia/Shanghai 业务今天",
+      "columns": [
+        {"table": "expenses", "column": "spent_on", "not_null": true, "constraints": ["expenses_spent_on_not_future"]},
+        {"table": "expense_audit", "column": "spent_on", "not_null": true, "constraints": ["expense_audit_spent_on_not_future"]}
+      ]
+    },
+    "note": {
+      "rule": "可空；非空字符串按 Python str.strip() 去首尾空白后 1..200 字符；不得含 U+0000（PostgreSQL text 编码层拒绝）；数据库 CHECK 只兜底 ASCII 空白首尾",
+      "columns": [
+        {"table": "expenses", "column": "note", "not_null": false, "constraints": ["expenses_note_length", "expenses_note_trimmed"]},
+        {"table": "expense_audit", "column": "note", "not_null": false, "constraints": ["expense_audit_note_length", "expense_audit_note_trimmed"]}
+      ]
+    },
+    "created_at": {
+      "rule": "UTC 时刻，API 输出固定 6 位微秒 ...Z；同一事务内审计行与支出行使用同一事务时间戳",
+      "columns": [
+        {"table": "expenses", "column": "created_at", "not_null": true, "constraints": []},
+        {"table": "expense_audit", "column": "created_at", "not_null": true, "constraints": []}
+      ]
+    },
+    "event_type": {
+      "rule": "审计事件类型；v1 仅 expense_created，同一支出至多一条",
+      "columns": [
+        {"table": "expense_audit", "column": "event_type", "not_null": true, "constraints": ["expense_audit_event_type_valid", "expense_audit_expense_event_unique"]}
+      ]
+    },
+    "expense_audit_id": {
+      "rule": "审计行代理主键（BIGINT 身份列），仅内部使用，不暴露给 API",
+      "columns": [
+        {"table": "expense_audit", "column": "id", "not_null": true, "constraints": ["expense_audit_pkey"]}
+      ]
+    }
+  }
+}

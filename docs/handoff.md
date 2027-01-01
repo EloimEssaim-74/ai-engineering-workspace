@@ -7,3 +7,18 @@
 ## 2027-01-01 · M00
 
 [阶段计划](plan.md) 已建立，新增环境和性能验证职责。下一步 M01 按 DEVELOPMENT.md 拟定接口、表结构与样例。待决定幂等键保留期和日期边界。未运行应用或数据库实验。
+
+## 2027-01-01 · M01（契约与样例，未执行）
+
+状态：**M01 契约与样例已完成，待验**。未开始 M02；没有服务实现、迁移文件、测试运行或数据库实验。`docs/plan.md` 中 M01 的状态列未改（不在本轮批准范围），以本交接为准。
+
+- 已确认口径（用户 2027-01-01 裁决）：幂等键作用域为单用户单账本、账本内唯一；首版无 TTL，随原支出永久保留，不允许复用；同键同规范化载荷返回原支出且不新增记录（200，响应体与首次 201 逐字段相同）；同键不同规范化载荷 409 `IDEMPOTENCY_CONFLICT`，原记录不变；`spent_on` 仅允许 Asia/Shanghai 业务今天及以前，未来日期拒绝；金额为整数分且必须为正。
+- 本次文件变更（仅这些）：`docs/api.md`（新建，v1 契约：`POST /expenses`、`GET /expenses`、错误体、幂等与事务语义、固定排序）；`docs/schema.md`（新建，PostgreSQL DDL 契约：`expenses`、`expense_audit` 两表、命名约束、M06 索引对照）；`examples/01`–`13` 共 13 份样例、`examples/field_mapping.json`、`examples/README.md`、`examples/validate_examples.py`；本交接。M00 基线内容（含 `AGENTS.md` 4 行跨端块）保留在 `255b92d`。
+- 契约要点：幂等键走请求头 `Idempotency-Key`（1–64 字符，`A-Za-z0-9._:-`，区分大小写、不裁剪）；POST 成功 201、同键同载荷重放 200、同键异载荷冲突 409、校验失败 422、非 JSON 对象 400、媒体类型错 415、未预期失败 500；错误体 `{"error":{"code","message","fields"}}`，`message` 文案不稳定；函数级字段校验先于幂等判定，失败不绑定键；固定排序 `ORDER BY spent_on DESC, created_at DESC, id DESC`，`total` 为过滤后总数；金额上限 `100000000` 分沿用 t06 ADR-01 口径，与“幂等键放请求头”均为 M01 补充的工程约束，已在 `api.md` 标注。
+- 执行命令与结果（本机 2027-01-01，Python 3.12.14 位于 `C:\Users\ELESM\.local\bin\python3.12.exe`）：
+  - `git -C 04_fullstack-db status -sb`：分支 `feat/m01-contract`（M00 基线 `255b92d` 已提交，含 AGENTS.md 未暂存 4 行的核对保留）；提交前工作区仅有 M01 新文件。
+  - `python3.12.exe -X utf8 examples\validate_examples.py`：退出码 0；`[OK] schema.md <-> field_mapping.json`，13 个样例全部 `[OK]`（200×5、201×1、409×1、422×6）。该脚本只校验契约与样例自洽，**不启动服务、不连接数据库、不执行 DDL**。
+  - 内存篡改负向自测（改 01 金额、改 06 重放 ID、对调 08 排序、把 07 改为同金额）：4 项均被检出，`NEGATIVE_SELFTEST=PASS`（未写入文件）。
+- 未验证/阻塞：本机 `psql` 此前缺失、Docker 守护进程连接此前未验证，**均未重新核实，不得写成已通过**；M01 文档与样例不依赖 psql/Docker。无依赖锁、无迁移、无服务代码、无真实接口/并发/回滚测试记录、无数据库实验记录。
+- 下一步（M02，需另行 claim 后才开始）：核实本机 Docker/psql、PostgreSQL 版本与隔离测试库 → 在 `infra/`、`db/` 写本地 PostgreSQL 与迁移 → 按 `schema.md` 落地并验证空库升级/回退/再升级、负金额与孤立审计被拒、唯一约束与事务回滚。M06 再比较列表索引前后执行计划、缓冲区与耗时；当前不预建列表索引。
+- Git/relay：M01 文件本地提交于 `feat/m01-contract`（提交信息 `M01: 定稿账本 API 与 schema 契约及样例`），未推送；relay P04 本轮 save 后 release。根 `HANDOFF.md` 与 Vault 首页未改（本轮范围仅 M01 文档、样例与本交接，汇总交 CTRL）。

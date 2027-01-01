@@ -1,0 +1,62 @@
+{
+  "id": "07_conflict_same_key_different_amount",
+  "description": "已存在键 create-1250 原支出（1250 分）；本次同键但金额改为 1300 分，规范化载荷指纹不同。期望 409 IDEMPOTENCY_CONFLICT，原支出与审计行保持不变，两表 0 新增（原记录 idempotency_key/payload_sha256/金额/created_at 全不变）。",
+  "contract_status": "not_executed",
+  "clock": {
+    "now_utc": "2027-01-01T12:00:00Z",
+    "business_timezone": "Asia/Shanghai",
+    "business_today": "2027-01-01"
+  },
+  "prior_state": {
+    "expenses": [
+      {
+        "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+        "idempotency_key": "create-1250",
+        "payload_sha256": "1f9d418f8d36c6e820bee3a3d6d887db43316849be8308144e3f26caefe1df27",
+        "amount_cents": 1250,
+        "spent_on": "2027-01-01",
+        "note": "午饭",
+        "created_at": "2027-01-01T12:00:00.000000Z"
+      }
+    ],
+    "expense_audit": [
+      {
+        "id": 1,
+        "expense_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+        "event_type": "expense_created",
+        "amount_cents": 1250,
+        "spent_on": "2027-01-01",
+        "note": "午饭",
+        "idempotency_key": "create-1250",
+        "payload_sha256": "1f9d418f8d36c6e820bee3a3d6d887db43316849be8308144e3f26caefe1df27",
+        "created_at": "2027-01-01T12:00:00.000000Z"
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/expenses",
+    "headers": {
+      "Content-Type": "application/json",
+      "Idempotency-Key": "create-1250"
+    },
+    "body": {
+      "amount_cents": 1300,
+      "spent_on": "2027-01-01",
+      "note": "午饭"
+    }
+  },
+  "expected": {
+    "status": 409,
+    "response_headers": {"Content-Type": "application/json; charset=utf-8"},
+    "error": {
+      "code": "IDEMPOTENCY_CONFLICT",
+      "message": "幂等键已用于另一笔不同载荷的支出",
+      "fields": {}
+    },
+    "canonical_payload": {"amount_cents": 1300, "note": "午饭", "spent_on": "2027-01-01"},
+    "payload_sha256": "04a0e1f37fb72e82f8858282a688f77bf62835206e1ab748b029d70ad169591c",
+    "db_delta": {"expenses": 0, "expense_audit": 0},
+    "original_unchanged": true
+  }
+}
