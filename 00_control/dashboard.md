@@ -7,3 +7,7 @@
 |[P03](../03_distributed-backend/docs/handoff.md)|M00|S3|8|验证 Go race，定义 Submit/Get 幂等冲突并测并发|
 |[P04](../04_fullstack-db/docs/handoff.md)|M00|S3|6|核对 t06 锁，起草账本 API，测金额非法与迁移回滚|
 |[P05](../../../../05_Graduation/gradu_repo/docs/handoff.md)|M02.9|S4|16|定义 Reach、Push 成功与超时条件，CPU 取帧演示并留日志|
+
+## 公共基础设施（CTRL）
+
+2027-01-01 · [Platform](../../../Platform/README.md) 独立提交 `e764f6c`：统一入口/`doctor`、22 项测试、端口与 GPU 租约、每任务 Docker/数据库隔离栈、跨项目测试 runner。真实 Docker 栈已起停验证；旧公共服务与五项目仓库未动。下一步按需使用，P02–P04 就绪后再接 profile。

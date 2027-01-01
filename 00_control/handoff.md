@@ -11,3 +11,9 @@
 - 边界与下一步：P05 只完成离线判定器/指标与 CPU 取帧验证，未接入 `xl_worker`、Rust 执行器、SDK 或前端，未训练/跑 PPO，也未复测 CUDA；下一步以兼容 M02.9 的方式接入 worker 与逐回合记录。本轮只做本地提交，未推送；P02–P04 与 P04 原有暂存保持不动。周看板仍是本周计划，阶段与个人掌握不由本轮自行认定。
 
 2027-01-01 · [工程并行入口](file:///D:/Workspace/01_Engineering/Workspaces/README.md) 已分离总控与五仓窗口。先运行工程根 ./parallel.ps1 status，再按仓核查交接。P01 M01 为助手示范，下一步独立实现与解释重复反传。P05 M03 已有离线判定，下一步接 worker。P03 先核实 Go 工具链。
+
+## 2027-01-01 · Platform 公共基础设施（M0–M4 助手落地 / M5 同步）
+
+- [Platform](../../../Platform/README.md) 独立仓库 `feat/platform-common-infra` 提交 `e764f6c`（基线 `91fb8ad`）。新增统一入口 `scripts/platform.ps1`（旧 `bootstrap_env.py` 兼容转发）、`platformctl` 控制面、配置、参数化 `parallel.compose.yml` 与 22 项单测；旧 `infra/docker-compose.yml` 及公共 `portfolio_*` 容器未动。
+- 已完成并实测：`doctor` 对 P01/P05 通过（全项目按预期因 P03 缺 Go/gcc/go.mod 与 P04 未就绪退出 1）；`smoke` P01 7/7、P05 24/24；`integration` P05 CPU SAPIEN `Reach success@30`、`Push success@43`；真实端口申请/释放、真实 GPU 独占冲突拒绝与释放正常；真实独立 Docker 栈三服务就绪（`pg_isready`、Redis `PONG`、Qdrant `/readyz` HTTP 200，仅回环端口与独立卷），`stack down` 后容器/卷/端口租约/环境文件清零。证据在本机 `Platform/.runtime/evidence/`（git 忽略）。
+- 边界与下一步：本轮只改 Platform 独立仓库、总控交接/看板、根交接与 Vault 首页顶部；未改 P01/P05 等五项目仓库内容、未推送。Platform 仅提供基础设施；P02–P04 仍待达到最小验收后再接入 profile；GPU 租约为协作式，过期租约保留到显式释放；P01 用户独立实现与 P05 判定器接 worker 的路线不变。
