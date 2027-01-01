@@ -1,0 +1,29 @@
+test_constant_operands_and_reflected_operators (test_value.ValueTestCase.test_constant_operands_and_reflected_operators) ... ok
+MUTANT_CAUGHT: 错误实现被 2 个失败用例抓住
+test_forward_expression_is_12_and_gradient_is_7 (test_value.ValueTestCase.test_forward_expression_is_12_and_gradient_is_7) ... ok
+test_invalid_inputs_are_rejected (test_value.ValueTestCase.test_invalid_inputs_are_rejected) ... ok
+test_negation (test_value.ValueTestCase.test_negation) ... ok
+test_repeated_backward_propagates_accumulated_intermediate_grad (test_value.ValueTestCase.test_repeated_backward_propagates_accumulated_intermediate_grad) ... FAIL
+test_repeated_backward_resets_output_and_accumulates_others (test_value.ValueTestCase.test_repeated_backward_resets_output_and_accumulates_others) ... FAIL
+test_shared_node_u_plus_u_keeps_both_paths (test_value.ValueTestCase.test_shared_node_u_plus_u_keeps_both_paths) ... ok
+
+======================================================================
+FAIL: test_repeated_backward_propagates_accumulated_intermediate_grad (test_value.ValueTestCase.test_repeated_backward_propagates_accumulated_intermediate_grad)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Workspace\01_Engineering\Projects\engine\01_micrograd\tests\test_value.py", line 84, in test_repeated_backward_propagates_accumulated_intermediate_grad
+    self.assertEqual(u.grad, 4.0)
+AssertionError: 2.0 != 4.0
+
+======================================================================
+FAIL: test_repeated_backward_resets_output_and_accumulates_others (test_value.ValueTestCase.test_repeated_backward_resets_output_and_accumulates_others)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Workspace\01_Engineering\Projects\engine\01_micrograd\tests\test_value.py", line 72, in test_repeated_backward_resets_output_and_accumulates_others
+    self.assertEqual(x.grad, 20.0)
+AssertionError: 7.0 != 20.0
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.001s
+
+FAILED (failures=2)
