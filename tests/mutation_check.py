@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import sys
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -29,19 +30,26 @@ def overwrite_all_backward(self: Value) -> None:
             parent.grad += coefficient * node.grad
 
 
+def run_suite() -> unittest.TestResult:
+    suite = unittest.defaultTestLoader.loadTestsFromTestCase(test_value.ValueTestCase)
+    return unittest.TextTestRunner(verbosity=2).run(suite)
+
+
 def main() -> int:
-    Value.backward = overwrite_all_backward  # type: ignore[method-assign]
-    suite = unittest.defaultTestLoader.loadTestsFromTestCase(
-        test_value.ValueTestCase
-    )
-    result = unittest.TextTestRunner(verbosity=2).run(suite)
-    if result.wasSuccessful():
-        print("MUTANT_NOT_CAUGHT: 测试未发现错误实现")
+    if not run_suite().wasSuccessful():
+        print("BASELINE_FAILED")
         return 1
-    print(
-        "MUTANT_CAUGHT: 错误实现被 "
-        f"{len(result.failures)} 个失败用例抓住"
-    )
+    with patch.object(Value, "backward", overwrite_all_backward):
+        result = run_suite()
+    failed = {test.id().split(".")[-1] for test, _ in result.failures}
+    required = {
+        "test_repeated_backward_resets_output_and_accumulates_others",
+        "test_repeated_backward_propagates_accumulated_intermediate_grad",
+    }
+    if result.errors or failed != required:
+        print("UNEXPECTED_MUTATION_RESULT", failed)
+        return 1
+    print("MUTANT_CAUGHT", sorted(failed))
     return 0
 
 

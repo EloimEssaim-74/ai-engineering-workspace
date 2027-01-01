@@ -84,6 +84,38 @@ class ValueTestCase(unittest.TestCase):
         self.assertEqual(u.grad, 4.0)
         self.assertEqual(x.grad, 36.0)
 
+    def test_diamond_with_distinct_equal_leaves(self) -> None:
+        x, z = Value(3), Value(3)
+        u = x * z
+        y = (u + x) + 2 * u
+        y.backward()
+        self.assertEqual((u.grad, x.grad, z.grad), (3, 10, 9))
+
+    def test_zero_scopes(self) -> None:
+        x = Value(3)
+        u = x * x
+        y = u + u
+        y.backward()
+        x.zero_grad()
+        self.assertEqual((x.grad, u.grad, y.grad), (0, 2, 1))
+        y.zero_grad_graph()
+        self.assertEqual((x.grad, u.grad, y.grad), (0, 0, 0))
+        y.backward()
+        self.assertEqual(x.grad, 12)
+
+    def test_leaf_as_output(self) -> None:
+        x = Value(1)
+        (3 * x).backward()
+        x.backward()
+        self.assertEqual(x.grad, 1)
+
+    def test_deep_chain(self) -> None:
+        x = y = Value(2)
+        for _ in range(3001):
+            y = -y
+        y.backward()
+        self.assertEqual((y.data, x.grad), (-2, -1))
+
     def test_invalid_inputs_are_rejected(self) -> None:
         with self.assertRaises(TypeError):
             Value("3")

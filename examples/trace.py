@@ -25,13 +25,14 @@ def main() -> None:
     print("一、重复操作数：y = x*x + x")
     print("手算 x=3：x*x=9，y=9+3=12；dy/dx = 2x + 1 = 7。")
     x = Value(3.0)
-    y = x * x + x
-    show("前向（尚未反传）：", [("x", x), ("y", y)])
+    u = x * x
+    y = u + x
+    show("前向（尚未反传）：", [("x", x), ("u", u), ("y", y)])
     y.backward()
-    show("第一次 backward：", [("x", x), ("y", y)])
+    show("第一次 backward：", [("x", x), ("u", u), ("y", y)])
     print("第二次 backward（输出梯度重置，中间节点与叶节点梯度继续累加）：")
     y.backward()
-    show("第二次 backward 后：", [("x", x), ("y", y)])
+    show("第二次 backward 后：", [("x", x), ("u", u), ("y", y)])
     print("说明：中间节点 (x*x).grad 也从 1 累加到 2，所以 x.grad = 7+1+6*2 = 20。")
     print()
 
@@ -43,7 +44,7 @@ def main() -> None:
     show("前向（尚未反传）：", [("x", x), ("u", u), ("y", y)])
     y.backward()
     show("第一次 backward：", [("x", x), ("u", u), ("y", y)])
-    print("第二次 backward：u.grad 2 -> 4；x.grad 再加 6*4。")
+    print("第二次 backward：u.grad 2 -> 4；x.grad 从 12 增至 12+6*4=36。")
     y.backward()
     show("第二次 backward 后：", [("x", x), ("u", u), ("y", y)])
 
