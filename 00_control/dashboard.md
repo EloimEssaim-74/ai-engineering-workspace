@@ -8,6 +8,10 @@
 |[P04 · 全栈账本 M01：API 与迁移契约](../04_fullstack-db/docs/handoff.md)|M00|S3|6|核对 t06 锁，起草账本 API，测金额非法与迁移回滚|
 |[P05 · RoboEval M03.1：判定器接入 worker](../../../../05_Graduation/gradu_repo/docs/handoff.md)|M02.9|S4|16|定义 Reach、Push 成功与超时条件，CPU 取帧演示并留日志|
 
+## GitHub 总远端库
+
+2027-01-01 · [GitHub 总远端库](git-workflow.md) 首次推送完成：`https://github.com/EloimEssaim-74/ai-engineering-workspace`（public），共 14 个远端分支，默认 `control/main`。后续每日由总控先拉取远端，项目本地开发和验证后，经总控审核再合并/推送；P02 尚无远端分支。首次推送不含未提交 WIP 与未跟踪产物。
+
 ## 公共基础设施（CTRL）
 
 2027-01-01 · [Platform](../../../Platform/README.md) 独立提交 `e764f6c`：统一入口/`doctor`、22 项测试、端口与 GPU 租约、每任务 Docker/数据库隔离栈、跨项目测试 runner。真实 Docker 栈已起停验证；旧公共服务与五项目仓库未动。下一步按需使用，P02–P04 就绪后再接 profile。

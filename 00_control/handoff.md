@@ -32,3 +32,11 @@
 - P03 放行范围：工具链阻塞解除。子会话在 `feat/m01-rpc` 现有 `docs/api.md`（HTTP/1.1 + JSON、仅标准库、仅回环；模块 `distributed-backend`；幂等键单进程全局、1–128 字节、按字节比较；同键同载荷同 `task_id`，异载荷 `409 IDEMPOTENCY_CONFLICT`；未知/非法 ID `404 TASK_NOT_FOUND`；取消有界退出）基础上，只落 `go.mod`、`go.sum`、`internal/rpc/**`、`cmd/server/**` 及交接，完成 M01 的 Submit/Get、并发同键、冲突、取消测试；复跑 `go test ./...`、`go test -race -count=10 ./...`、`go vet ./...` 后本地提交、save、release。M02/M03 不在本轮。
 - P04 默认口径（用户确认）：单用户单账本内幂等键唯一、永久有效且不复用；同键同载荷重放返回原支出且不新增记录，同键异载荷返回 `409`；`spent_on` 只允许今天及以前，按 `Asia/Shanghai` 判定，未来日期拒绝；金额为正整数分，零或负拒绝。子会话在 `feat/m01-contract` 继续/保存 M01，仅改 `docs/api.md`、`docs/schema.md`、`examples/**`、`docs/handoff.md`，核对契约与表约束后本地提交、save、release；M02 数据库迁移仍待 M01 验收。
 - 其他项目：P01 `rev25` 由 `dsh-lead-dc9bf3bd` claim，仅用户本人独立完成 M01（`src/engine/value.py`，测试与 M02 不改；当前未跟踪的 `src/engine/re_value.py` 属进行中，未验收）；P02 放行范围仍为 M01 第 01 关 BGE（先提交 M00、建 `feat/m01-bge`，只改 `backend/src/app/retrieval/embeddings/bge.py` 与交接，当前尚未 claim）；P05 不纳入本轮文档/工具链变更。放行不等于完成，各仓以自测、本地提交和 relay 记录为准。
+
+## 2027-01-01 · GitHub 总远端库首次推送与远端工作流
+
+- 用户确认使用公开总远端库 `https://github.com/EloimEssaim-74/ai-engineering-workspace`，并在总控协助下补齐细粒度 PAT 写权限。首次推送成功，远端共 14 个分支，默认 `control/main`；仓库由用户维持在公开状态。
+- 总控已配置六仓 `origin` 与命名空间 fetch refspec。新增 [GitHub 总远端库工作流](git-workflow.md) 并接入 README 与 relay 规则：每日由总控先 `fetch` 远端，项目主会话只在本地开发、提交和交接，总控审核验证后再合并/推送；强推、重写和删远端分支仍需确认。
+- 首次推送分支：`control/main`（1）；`platform/main`、`platform/feat/platform-common-infra`（2）；`p01/main`、`p01/feat/m01-autodiff`（2）；`p03/main`、`p03/feat/m01-rpc`（2）；`p04/main`、`p04/feat/m01-contract`（2）；`p05/main`、`p05/refactor/architecture-v2-v4`、`p05/feature/m02-xlerobot`、`p05/feature/v2-runtime`、`p05/feature/m02-9-rust-executor`（5）。P02 无提交、无远端分支。
+- 未推送：P01 工作树中的未提交 `src/engine/value.py` 改动和未跟踪 `src/engine/re_value.py`；P05 未跟踪文件与本机证据；P02 全部未提交内容；Platform/CTRL 本机证据（git 忽略）。首次推送仅包含各分支已有本地提交。
+- 下一步：总控继续作为每日起点；项目子会话按各自放行范围完成本地任务并交接，等待总控验证后推送。本轮未改动其他项目工作树，未修改远端保护/可见性设置。

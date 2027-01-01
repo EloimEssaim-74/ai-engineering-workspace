@@ -1,6 +1,6 @@
 # AI 系统工程总控
 
-[周看板](00_control/dashboard.md) · [首周](00_control/sprints/2027-01-01.md) · [路线](00_control/roadmap.md) · [交接](00_control/handoff.md) · [开发文档规范](00_control/development-docs/README.md) · [研究](07_research/README.md) · [成果](08_portfolio/README.md)
+[周看板](00_control/dashboard.md) · [首周](00_control/sprints/2027-01-01.md) · [路线](00_control/roadmap.md) · [交接](00_control/handoff.md) · [GitHub 远端工作流](00_control/git-workflow.md) · [开发文档规范](00_control/development-docs/README.md) · [研究](07_research/README.md) · [成果](08_portfolio/README.md)
 
 在本目录运行 `./manage.ps1 today --date 2027-01-01`。其余命令为 status、sprint、git、dashboard、validate、report。也可用 Python 3.10+ 运行 manage.py。report 输出计划与实时 Git 摘要，按需保存到 00_control/reports。
 
