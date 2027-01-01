@@ -6,11 +6,21 @@
 |[P02 · 企业知识库](../02_enterprise-agent-rag/docs/handoff.md)|M02 部分通过|S4|14|补 PostgreSQL RLS、重建与 FastAPI 合同，暂缓 M03|
 |[P03 · 分布式服务](../03_distributed-backend/docs/handoff.md)|M02 C通过|S3|8|M03 双 worker 失联重派，拒绝迟到结果|
 |[P04 · 全栈账本](../04_fullstack-db/docs/handoff.md)|M02 实库阻塞|S3|6|隔离 PostgreSQL 两轮升降级、约束与回滚，暂缓 M03|
-|[P05 · RoboEval M03.1：判定器接入 worker](../../../../05_Graduation/gradu_repo/docs/handoff.md)|M02.9|S4|16|定义 Reach、Push 成功与超时条件，CPU 取帧演示并留日志|
+|[P05 · RoboEval M03.1：判定器接入 worker](../../../../05_Graduation/gradu_repo/docs/handoff.md)|M02.9|S4|16|M03.1 判定器兼容接入 xl_worker 与逐回合记录，保持离线 CPU 范围|
 
 ## GitHub 总远端库
 
-2027-01-01 · [GitHub 总远端库](git-workflow.md) 首次推送完成：`https://github.com/EloimEssaim-74/ai-engineering-workspace`（public），共 14 个远端分支，默认 `control/main`。后续每日由总控先拉取远端，项目本地开发和验证后，经总控审核再合并/推送；P02 尚无远端分支。首次推送不含未提交 WIP 与未跟踪产物。
+2027-01-01 · [GitHub 总远端库](git-workflow.md) 已推送当前验收成果：`control/main` `d62a7fe`、`p01/feat/m01-autodiff` `ca84e67`，新增 `p02/feat/m01-dense` `1707f15`、`p02/feat/m02-identity` `cc6a1a2`、`p03/feat/m02-recovery` `fa5aba5`、`p04/feat/m02-postgres` `13aa79e`；P02 已补 `origin` 与 fetch refspec。远端现有 18 个分支，默认 `control/main`；推送后重拉远端跟踪引用与本地一致。后续每日由总控先拉取远端，项目本地开发和验证后经总控审核再合并/推送；未提交 WIP 与未跟踪产物未推送。
+
+## 2027-01-02 计划
+
+1. **P04 M02（最高优先，解除唯一验收阻塞）**：在可访问 Docker 的环境准备 `postgres:16-bookworm` 镜像，按 `db/README.md` 运行两轮 `infra/pg.py test` 并留日志。总控主会话已能连接 Docker 29.5.3，但本机缺该镜像且脚本不自动下载；static 13 例通过不等于实库通过。通过后更新 P04 交接并将 M02 标为 C 通过，再讨论 M03。
+2. **P02 M02 补验**：独立环境验证 PostgreSQL 强制 RLS、重建与会话，锁定 `psycopg`/FastAPI 并复验 HTTP 合同；保留 21 通过、11 项未实现基线，不用 SQLite/WSGI 代替 PG，通过前暂缓 M03。
+3. **P01 M02 梯度检查**：独立中心差分 `tests/gradcheck.py`，覆盖幂/ tanh/ReLU，扫描双精度步长，误差目标 ≤ `1e-6 + 1e-4×|参考梯度|`，单列 ReLU 零点约定与错符号反例；核心机制保留用户独立实现，助手只做脚手架/审查/证据核对。
+4. **P03 M03 契约前置**：先提交任务状态、执行轮次、租约/超时、协调器代次与旧结果拒绝的接口/状态机草案供确认；确认后再实现双 worker 失联重派与迟到结果拒绝，未确认前不写实现。
+5. **P05 M03.1 并行项**：判定器兼容接入 `xl_worker` 与逐回合记录，沿用已批准 mean 动作稳定性口径；仅离线 CPU 范围，训练/PPO/CUDA 另行验证。
+
+次日开工先由总控 `fetch` 全部仓库、运行 `manage.ps1 validate` 与 `relay.ps1 show`；个人 D 掌握、P04 实库结论和各检查点均待证据，不提前标通过。
 
 ## 公共基础设施（CTRL）
 

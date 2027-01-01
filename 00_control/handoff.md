@@ -42,3 +42,22 @@
 - 首次推送分支：`control/main`（1）；`platform/main`、`platform/feat/platform-common-infra`（2）；`p01/main`、`p01/feat/m01-autodiff`（2）；`p03/main`、`p03/feat/m01-rpc`（2）；`p04/main`、`p04/feat/m01-contract`（2）；`p05/main`、`p05/refactor/architecture-v2-v4`、`p05/feature/m02-xlerobot`、`p05/feature/v2-runtime`、`p05/feature/m02-9-rust-executor`（5）。P02 无提交、无远端分支。
 - 未推送：P01 工作树中的未提交 `src/engine/value.py` 改动和未跟踪 `src/engine/re_value.py`；P05 未跟踪文件与本机证据；P02 全部未提交内容；Platform/CTRL 本机证据（git 忽略）。首次推送仅包含各分支已有本地提交。
 - 下一步：总控继续作为每日起点；项目子会话按各自放行范围完成本地任务并交接，等待总控验证后推送。本轮未改动其他项目工作树，未修改远端保护/可见性设置。
+
+## 2027-01-01 · 成果推送到 GitHub 与 2027-01-02 计划
+
+- 用户要求核对最新进度、推送当前成果、重新拉取分支并确定次日计划。总控按仓核对并复跑验证后，已普通推送（无 force；仅已提交文件）：
+  - `control/main`：`26efadb..d62a7fe`（四仓验收与看板更新）。
+  - `p01/feat/m01-autodiff`：`8052951..ca84e67`（M01 共享节点累积梯度修复与验收记录）。
+  - 新增 `p02/feat/m01-dense` `1707f15`、`p02/feat/m02-identity` `cc6a1a2`（为 P02 补配 origin 与 `+refs/heads/p02/*:refs/remotes/origin/p02/*`）。
+  - 新增 `p03/feat/m02-recovery` `fa5aba5`（M02 存储恢复与证据）。
+  - 新增 `p04/feat/m02-postgres` `13aa79e`（M02 迁移/验收脚本与权限诊断，实库仍阻塞）。
+  - Platform 与 P05 无新提交，未推送；P02 未跟踪骨架/规则/演示文件、P01/P05 未跟踪产物、各仓被忽略本机证据均未纳入。推送后重新 fetch，CTRL、Platform、P01–P05 七个远端命名空间的跟踪引用均与本地一致；远端默认分支 `control/main`，现共 18 个分支。
+- 推送前独立复跑：P01 `python -B -m unittest discover -s tests -v` 11/11 通过（exit0），`examples/trace.py` exit0（重跑结果为 7→20、12→36）；P02 backend pytest 聚焦集合 `21 passed, 11 deselected`（exit0），全量 `21 passed, 11 failed`（exit1，均为既有 `NotImplementedError`：sparse 3、hybrid 3、service 4、pipeline 1），不得写成全通；P03 `go test -count=1 ./...`、`go test -race -count=1 ./...`、`go vet ./...` 全部 exit0；P04 `python -X utf8 -B -u infra/pg.py static` exit0（13 样例 + field_mapping + M01 DDL parity 通过）。复跑生成的 P02 临时 `backend/pytest-of-ELESM` 已删除并确认 P02 relay 变化为 []。Platform/P05 本次无新代码，未重复跑测试。
+- P04 补充事实：总控主会话在当前完整访问权限下可连接 `desktop-linux` Docker（`docker version` = 29.5.3）；但本机没有 `postgres:16-bookworm` 镜像（`docker image inspect` 失败），且 `db/README.md` 明确 launcher 不下载镜像。因此尚未进行实库 test，P04 M02 仍为工程 C 阻塞、个人 D 待验，M03 不放行。已有 static 证据不等于 PostgreSQL 通过。
+- 2027-01-02 计划，按优先级：
+  1. P04 M02 解除唯一验收阻塞：在可访问 Docker 的环境准备 `postgres:16-bookworm` 镜像，按 `db/README.md` 在 P04 根目录运行 `python -X utf8 -u infra/pg.py test` 两轮独立实例并保存日志（预期末行 `PASS independent rebuilds`、exit0）；通过后更新 P04 交接/看板并将 M02 标为 C 通过，随后才讨论 M03 FastAPI 单事务创建/查询/审计。
+  2. P02 M02 补验：隔离环境实测 PostgreSQL 强制 RLS、重建与会话，锁定 `psycopg`/FastAPI 并复验 HTTP 合同；保持 21 通过、11 未实现基线，不以 SQLite/WSGI 代替 PG；通过前暂缓 P02 M03。
+  3. P01 M02 梯度检查：按计划写独立中心差分 `tests/gradcheck.py`，覆盖幂/ tanh/ReLU，扫描双精度步长，误差目标 ≤ `1e-6 + 1e-4×|参考梯度|`，单列 ReLU 零点约定与错符号反例；核心机制保留用户独立实现，助手只做脚手架/审查/证据核对，M03 不提前开始。
+  4. P03 M03 前置设计：先提交持久化任务状态、执行轮次、租约/超时、协调器代次与旧结果拒绝的接口/状态机草案供用户确认，确认后再实现双 worker 失联重派与迟到结果拒绝；未确认前不写实现。
+  5. P05 M03.1 并行项：判定器兼容接入 `xl_worker` 与逐回合记录，沿用已批准 mean 动作稳定性口径；仅离线 CPU 范围，训练/PPO/CUDA 另行验证。Platform 维持公共基础设施，按需提供隔离栈/端口/租约，不抢项目实现。
+- 次日开工先由总控 `fetch` 全部仓库、运行 `manage.ps1 validate` 与 `relay.ps1 show`，确认无其它会话写入后再按范围派工；未验项、个人掌握与成绩不由本轮推定。

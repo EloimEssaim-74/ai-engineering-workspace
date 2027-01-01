@@ -53,7 +53,7 @@
       "goal": "S4",
       "stage": "M02.9",
       "hours": 16,
-      "task": "定义 Reach、Push 成功与超时条件，CPU 取帧演示并留日志"
+      "task": "M03.1 判定器兼容接入 xl_worker 与逐回合记录，保持离线 CPU 范围"
     }
   ]
 }
