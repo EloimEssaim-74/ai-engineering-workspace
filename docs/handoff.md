@@ -1,5 +1,7 @@
 # 当前交接 · Enterprise Agent RAG
 
+2027-01-01 · [M02 更新与 CTRL 交接](M02.md)。M01 基础检索 1707f15，M02 应用层通过，PostgreSQL RLS 和 FastAPI 接入待验。下一步仅补 M02 验收。下方为历史记录。
+
 ## 2027-01-01 · M00 完成，M01 待实现
 
 独立 main 已初始化，尚无提交和远端。目录与六份子规则见[协作入口](../AGENTS.md)。不改原基线。继续深入 Coding，由用户独立实现 [BGE](../backend/src/app/retrieval/embeddings/bge.py)。先在 backend 运行 .venv/Scripts/python.exe -B -m pytest -s -x -k embedding，验证缺模型异常、查询前缀、512 维和批次顺序。再按 [M01](M01.md) 推进。
