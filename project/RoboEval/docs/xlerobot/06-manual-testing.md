@@ -1,4 +1,6 @@
-# M02.8 · 人工验收单（未签认）
+# M02.8 · 人工验收通过
+
+2027-01-01 用户反馈已在另一会话完成人工验证，未发现需调整的问题。下表保留为复测模板，未提供逐项记录。
 
 工作目录为 D:\Workspace\05_Graduation\gradu_repo\project\RoboEval。首次运行先执行[资产准备](02-asset-management.md)。在交互式 Windows PowerShell 7 中运行：
 

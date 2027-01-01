@@ -10,7 +10,7 @@
 |M02.5|[接口](05-interfaces.md)与[窗口](06-manual-testing.md)|原生窗口能运行并回读录像|
 |M02.6|[接触验证](07-validation-report.md)|无动作对照、桌面接触、真实夹爪推动和复跑|
 |M02.7|[稳定性](07-validation-report.md)|100 次重置、1,000 步保持、10,000 步动态运行|
-|M02.8|[人工检查](06-manual-testing.md)|用户逐项签认，当前待验|
+|M02.8|[人工检查](06-manual-testing.md)|2027-01-01 用户确认整体验收通过|
 
 异常参考[问题记录](08-troubleshooting.md)。门槛为本项目工程判断，不能推断真机动力学或策略质量。
 
