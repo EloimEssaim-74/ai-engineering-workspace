@@ -17,3 +17,9 @@
 - [Platform](../../../Platform/README.md) 独立仓库 `feat/platform-common-infra` 提交 `e764f6c`（基线 `91fb8ad`）。新增统一入口 `scripts/platform.ps1`（旧 `bootstrap_env.py` 兼容转发）、`platformctl` 控制面、配置、参数化 `parallel.compose.yml` 与 22 项单测；旧 `infra/docker-compose.yml` 及公共 `portfolio_*` 容器未动。
 - 已完成并实测：`doctor` 对 P01/P05 通过（全项目按预期因 P03 缺 Go/gcc/go.mod 与 P04 未就绪退出 1）；`smoke` P01 7/7、P05 24/24；`integration` P05 CPU SAPIEN `Reach success@30`、`Push success@43`；真实端口申请/释放、真实 GPU 独占冲突拒绝与释放正常；真实独立 Docker 栈三服务就绪（`pg_isready`、Redis `PONG`、Qdrant `/readyz` HTTP 200，仅回环端口与独立卷），`stack down` 后容器/卷/端口租约/环境文件清零。证据在本机 `Platform/.runtime/evidence/`（git 忽略）。
 - 边界与下一步：本轮只改 Platform 独立仓库、总控交接/看板、根交接与 Vault 首页顶部；未改 P01/P05 等五项目仓库内容、未推送。Platform 仅提供基础设施；P02–P04 仍待达到最小验收后再接入 profile；GPU 租约为协作式，过期租约保留到显式释放；P01 用户独立实现与 P05 判定器接 worker 的路线不变。
+
+## 2027-01-01 · P01–P04 开发文档统一规范与四份派工包
+
+- 新增 [P01–P04 开发文档统一规范](development-docs/README.md)、四份子会话任务包（[P01](development-docs/P01.md)、[P02](development-docs/P02.md)、[P03](development-docs/P03.md)、[P04](development-docs/P04.md)）与 [开发入口模板](../06_shared/templates/development.md)。规范统一 `DEVELOPMENT.md` 的 10 节结构与“已实测/历史证据/待验/阻塞/计划中”状态词，明确 `plan.md`、`handoff.md`、专题设计/验收与 `DEVELOPMENT.md` 的职责边界，不复制规格或聊天状态。
+- 四个任务均为文档任务：子会话先只读核对、获准并 `claim` 自己仓库后，只改 `DEVELOPMENT.md`、README 入口链接和 `docs/handoff.md`，不改核心代码/测试/锁/数据；完成标准含 `git diff --check`、10 节检查、按路径本地提交与 `save`/`release`。P05 毕设不纳入本轮文档统一。
+- 任务显示名仅用于会话标题与看板显示，内部键 `P01`–`P05`、目录、relay 键与分支不改；映射登记在规范中并写入 `tasks.yaml` 的 `display` 字段（P01 微积分 M01、P02 知识库 M01、P03 分布式 M01、P04 全栈账本 M01、P05 RoboEval M03.1）。`manage.py` 用显示名刷新看板并保留表后人工维护说明，`validate` 返回 `OK 5 repositories`。DSH 会话标题由用户在会话管理应用；本轮未改五项目仓库内容，未推送。

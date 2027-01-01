@@ -36,9 +36,10 @@ seen = set()
 for p in projects:
     folder = (root / p['path']).resolve()
     key = p['id']
+    label = p.get('display', key)
     check(folder not in seen and (folder / 'docs/handoff.md').is_file(), key+' 路径错误')
     seen.add(folder)
-    check(p['goal'] in ['S3','S4'] and p['stage'] and p['task'] and p['hours'] > 0
+    check(label.strip() and p['goal'] in ['S3','S4'] and p['stage'] and p['task'] and p['hours'] > 0
           and key[-1] in ''.join(days), key+' 任务错误')
     if args.command in ('validate','git','report'):
         check(Path(git(folder,'rev-parse','--show-toplevel')).resolve() == folder, key+' 仓库错误')
@@ -47,18 +48,29 @@ for p in projects:
         if args.command in ('git','report'):
             state = git(folder,'status','-sb').splitlines()
             print(key, state[0], '变更条目', len(state)-1)
-    rows.append('|[{id}]({path}/docs/handoff.md)|{stage}|{goal}|{hours}|{task}|'.format(
-        **dict(p, path='../'+p['path'])))
+    rows.append('|[{label}]({path}/docs/handoff.md)|{stage}|{goal}|{hours}|{task}|'.format(
+        **dict(p, label=label, path='../'+p['path'])))
 
 board = '\n'.join(rows)+'\n'
+
+
+def board_extra(target):
+    """Preserve hand-maintained sections below the generated table."""
+    if not target.exists():
+        return ''
+    existing = target.read_text(encoding='utf-8')
+    marker = existing.find('\n## ')
+    return existing[marker:] if marker != -1 else ''
+
+
 if args.command == 'dashboard':
     target = control / 'dashboard.md'
-    if target.exists():
-        target.read_text(encoding='utf-8')
+    extra = board_extra(target)
     print(target)
-    target.write_text(board, encoding='utf-8')
+    target.write_text(board + extra, encoding='utf-8')
 elif args.command == 'validate':
-    check((control/'dashboard.md').read_text(encoding='utf-8') == board, '请刷新看板')
+    target = control / 'dashboard.md'
+    check(target.read_text(encoding='utf-8') == board + board_extra(target), '请刷新看板')
     print('OK 5 repositories')
 elif args.command == 'today':
     offset = (args.date-start).days

@@ -12,6 +12,7 @@
   "projects": [
     {
       "id": "P01",
+      "display": "P01 · 微积分 M01：共享图与重复反传独立实现",
       "path": "01_micrograd",
       "goal": "S4",
       "stage": "M00",
@@ -20,6 +21,7 @@
     },
     {
       "id": "P02",
+      "display": "P02 · 知识库 M01：BGE 编码与检索验证",
       "path": "02_enterprise-agent-rag",
       "goal": "S4",
       "stage": "M00",
@@ -28,6 +30,7 @@
     },
     {
       "id": "P03",
+      "display": "P03 · 分布式 M01：Go RPC 幂等提交",
       "path": "03_distributed-backend",
       "goal": "S3",
       "stage": "M00",
@@ -36,6 +39,7 @@
     },
     {
       "id": "P04",
+      "display": "P04 · 全栈账本 M01：API 与迁移契约",
       "path": "04_fullstack-db",
       "goal": "S3",
       "stage": "M00",
@@ -44,6 +48,7 @@
     },
     {
       "id": "P05",
+      "display": "P05 · RoboEval M03.1：判定器接入 worker",
       "path": "../../../05_Graduation/gradu_repo",
       "goal": "S4",
       "stage": "M02.9",
