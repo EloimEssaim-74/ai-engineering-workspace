@@ -1,0 +1,7 @@
+# AI 系统工程总控
+
+[周看板](00_control/dashboard.md) · [首周](00_control/sprints/2027-01-01.md) · [路线](00_control/roadmap.md) · [交接](00_control/handoff.md) · [研究](07_research/README.md) · [成果](08_portfolio/README.md)
+
+在本目录运行 `./manage.ps1 today --date 2027-01-01`。其余命令为 status、sprint、git、dashboard、validate、report。也可用 Python 3.10+ 运行 manage.py。report 输出计划与实时 Git 摘要，按需保存到 00_control/reports。
+
+周切换先按起始日期新增 00_control/sprints/YYYY-MM-DD.md 并存档，再更新 00_control/tasks.yaml（YAML 1.2 的 JSON 子集，日期起点、七天项目编号组合、项目阶段和预算），运行 dashboard 后 validate。阶段只按交接证据更新。

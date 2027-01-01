@@ -1,0 +1,54 @@
+{
+  "start": "2027-01-01",
+  "days": [
+    "15",
+    "23",
+    "14",
+    "休",
+    "25",
+    "135",
+    "245"
+  ],
+  "projects": [
+    {
+      "id": "P01",
+      "path": "01_micrograd",
+      "goal": "S4",
+      "stage": "M00",
+      "hours": 10,
+      "task": "先写 x*x 与共享节点反传测试，再实现 Value"
+    },
+    {
+      "id": "P02",
+      "path": "02_enterprise-agent-rag",
+      "goal": "S4",
+      "stage": "M00",
+      "hours": 14,
+      "task": "独立实现 BGE，验证缺模型、前缀、512 维、批次顺序"
+    },
+    {
+      "id": "P03",
+      "path": "03_distributed-backend",
+      "goal": "S3",
+      "stage": "M00",
+      "hours": 8,
+      "task": "验证 Go race，定义 Submit/Get 幂等冲突并测并发"
+    },
+    {
+      "id": "P04",
+      "path": "04_fullstack-db",
+      "goal": "S3",
+      "stage": "M00",
+      "hours": 6,
+      "task": "核对 t06 锁，起草账本 API，测金额非法与迁移回滚"
+    },
+    {
+      "id": "P05",
+      "path": "../../../05_Graduation/gradu_repo",
+      "goal": "S4",
+      "stage": "M02.9",
+      "hours": 16,
+      "task": "定义 Reach、Push 成功与超时条件，CPU 取帧演示并留日志"
+    }
+  ]
+}

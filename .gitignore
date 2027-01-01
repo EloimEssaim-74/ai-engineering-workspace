@@ -1,0 +1,8 @@
+/01_micrograd/
+/02_enterprise-agent-rag/
+/03_distributed-backend/
+/04_fullstack-db/
+__pycache__/
+.venv/
+.env
+*.log
