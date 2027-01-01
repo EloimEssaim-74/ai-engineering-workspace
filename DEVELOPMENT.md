@@ -1,16 +1,32 @@
-# 本机开发入口
-
-从仓库根目录执行。当前为 M00，尚无 Go 模块。
-
-1. 阅读 [交接](docs/handoff.md)、[路线](docs/plan.md) 和目标目录规则。运行 git status -sb -uall，区分个人改动和本轮文件。
-2. M01 检查 go version、go env GOOS GOARCH CGO_ENABLED CC。记录 race 构建失败原因，普通测试不能替代竞态检测。
-3. 先定 docs/api.md 与模块路径，再建 go.mod。先写 internal/rpc/submit_test.go 的并发重复与冲突用例，再实现内存服务、RPC 适配和 cmd/server。提交前取消不写入，提交后丢响应通过原键重试确认。
-4. 有代码后在 PowerShell 依次运行以下命令，每项记录退出码。失败先保留最小复现。
-
+# 开发入口 · P03
+## 1. 项目定位与边界
+单协调器提交与查询。只验进程故障，存储目录由一个进程独占使用。
+## 2. 当前阶段与状态
+M01 为历史证据，回归已实测。M02 已实测。M03 计划中。
+## 3. 环境与快速开始
+Go 1.27.5，race 需要 CGO 与可用 C 编译器。无第三方模块。按 [README](README.md) 启动。默认缓存不可写时将 GOCACHE 指向本机可写的独立缓存目录。
+## 4. 目录、入口与写入边界
+cmd/server 装配，internal/rpc 协调，internal/storage 发布与读取，tests 做故障验证。按 [AGENTS](AGENTS.md) 和局部规则限定路径。只对临时目录做故障注入。
+## 5. 架构、数据流与不变量
+按键保留写入权，锁外同步并发布单条记录，锁内同时更新 ID 和键索引。恢复完成才监听。
+## 6. 接口与错误语义
+[API](docs/api.md) §9 定义跨重启范围。冲突 409，存储错误 500，损坏时启动失败。
+## 7. 开发、验证与提交流程
+在 engine 核对 relay show/history、Git 与版本后领取，分支开发，每步 save，检查 git diff --check 和暂存差异，按路径本地提交并 release。CTRL 独占远端。
 ~~~powershell
+go version
+go env GOOS GOARCH CGO_ENABLED CC
+gcc --version
+go test -count=1 -v ./...
 go test ./...
-go test -race -count=10 ./...
+go test -race ./...
 go vet ./...
+gofmt -l .
+go mod tidy -diff
 ~~~
-
-每阶段完成后检查 git diff --check、git diff --cached --check 和未跟踪文件。首次授权提交后按 feat/m01-rpc 等短分支推进。交接写明变更路径、实测命令、失败、待验和下一步。课程 lab 和项目测试分开存证。
+## 8. 测试、验收与证据矩阵
+cmd/server 覆盖真实入口重启，tests 覆盖双窗口、断连和并发，internal/storage 覆盖损坏，internal/rpc 保留 M01 回归。见 [M02 实测](results/20270101_m02_01.md)。
+## 9. 阻塞、待定与下一步
+M02 无阻塞。M03 待定租约和执行轮次协议，先定义恢复后的拒绝规则。
+## 10. 相关文档索引与变更记录
+2027-01-01 从 M01 内存服务扩展至 [不可变记录](docs/storage.md)。见 [路线](docs/plan.md) 与 [交接](docs/handoff.md)。

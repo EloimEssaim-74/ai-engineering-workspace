@@ -1,12 +1,22 @@
-# 分布式系统与后端工程
+# P03 · 可恢复任务服务
 
-拟用 Go 构建可恢复任务服务。核心问题是服务落盘后、响应返回前崩溃，客户端重试会不会重复创建任务？
+Go 标准库实现单协调器 HTTP/JSON 服务。M02 支持提交、查询和跨重启去重。任务停留在 pending，尚无执行器。
 
-当前仅有目录与设计。见 [路线](docs/plan.md)、[交接](docs/handoff.md) 和 [协作规则](AGENTS.md)。
-依据 [课程 B5](../../../../03_Learning/c01_learning/course_plan.md)。以 [t04](../../f01_labs/t04_durable_workflow/README.md) 为单机对照，独立实现，不跨项目导入。课程实验单列证据。
+~~~powershell
+go run ./cmd/server -addr 127.0.0.1:8080 -data ./tasks.db
+~~~
 
-## 开发导航
+从同一工作目录重启，使用同一专用目录。每个目录只运行一个实例。另开终端，首次提交后重启再执行一次。
 
-[本机开发入口](DEVELOPMENT.md) · [实验记录规范](results/README.md)
+~~~powershell
+$uri = 'http://127.0.0.1:8080/v1/tasks'
+$r = Invoke-RestMethod -Method Post -Uri $uri -ContentType application/json -Body '{"idempotency_key":"demo","payload":{"amount":10}}'
+$r
+Invoke-RestMethod "$uri/$($r.task_id)"
+~~~
 
-计划由单个协调器接收任务，多个独立 worker 通过 RPC 领取并回报结果。第一版允许任务重试，限制同一任务只有一个被接受的最终结果。协调器故障期间暂停服务，恢复能力单独验证。
+新目录应先返回 created=true，重试返回相同 ID 和 created=false。更改金额再提交应得 409。若发生校验错误，停止写入、保留目录并从可信备份恢复。切勿通过删除记录消除报错。
+
+[开发入口](DEVELOPMENT.md) · [API](docs/api.md) · [存储设计](docs/storage.md) · [实验结果](results/20270101_m02_01.md) · [路线](docs/plan.md) · [交接](docs/handoff.md)
+
+[课程 B5](../../../../03_Learning/c01_learning/course_plan.md) 与 [t04](../../f01_labs/t04_durable_workflow/README.md) 仅作对照，项目独立运行。
