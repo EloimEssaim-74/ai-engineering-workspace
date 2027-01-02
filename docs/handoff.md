@@ -44,3 +44,7 @@ CTRL 请同步任务池、看板、根与分区交接、Vault 首页，P04 单�
 - results/m02-r-20270102144054 保存原始环境与基线复跑，CPython 3.13.18，static 0，test 1。
 - 新增 infra/retest.ps1、infra/native_pg.py，提取 infra/pg.py 共用验收。py_compile 0。results/m02-r-20270102144219422 的 static 0、test 1（Docker 管道拒绝），results/m02-r-20270102144221214 的 static 0、native 1（缺 pg_ctl）。13 样例和 DDL 一致性通过。
 - 技术债：两种入口仅验证到环境失败，全部 11 项数据库验收待实测。下一步按 db/README.md 在普通桌面复跑，核对退出码、最终标记与两轮证据后再由 CTRL 放行。助手工程 C 阻塞，个人 D 未验，M03 未开始。无接口、公共资源或性能变更，无课程与简历结论。
+
+### 2027-01-02 · M02-R 桌面 9009 修复
+
+桌面 results/m02-r-20270102144525040 确认 Server 29.5.3 可达，缺 postgres:16-bookworm，WindowsApps 占位 python 退出 9009。脚本已改为版本探测，子进程使用 UTF-8。results/m02-r-20270102144704166 自动选择 uv CPython 3.13.18，static 0，Agent 仍被 Docker 管道拒绝。显式无效解释器拒绝符合预期。下一步普通桌面运行 pwsh -NoProfile -File ./infra/retest.ps1 -PullIfMissing。下载分支及实库仍待验，CTRL 暂不放行 M03。

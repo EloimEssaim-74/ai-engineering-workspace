@@ -38,7 +38,7 @@ def static():
     ddl = re.findall(r"CREATE TABLE .*?\n\);", schema, re.S)
     require(len(ddl) == 2 and read(DB / "001.up.sql").strip() ==
             "BEGIN;\n" + "\n\n".join(ddl) + "\nCOMMIT;", "DDL drift")
-    subprocess.run([sys.executable, "examples/validate_examples.py"], cwd=ROOT, check=True)
+    subprocess.run([sys.executable, "-X", "utf8", "examples/validate_examples.py"], cwd=ROOT, check=True)
     print("PASS M01 DDL parity")
 
 

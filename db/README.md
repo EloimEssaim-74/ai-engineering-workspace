@@ -47,3 +47,7 @@ $LASTEXITCODE
 ~~~
 
 原生入口使用 initdb、pg_ctl、postgres、psql，忽略继承的 PG 连接变量，仅使用两轮新建的临时集群、回环动态端口、随机 SCRAM 口令和 p04_test。两种方式共用 check_cluster 和迁移 SQL。每轮命令记录在 results/m02-r-时间戳/commands.log，环境见 env.log，原始输出见 static.log 与 test.log 或 native.log。仅当两步均退出 0、实库日志最后一行为 PASS independent rebuilds 且脚本退出 0，才提交 CTRL 复核。
+
+### Python 与镜像预检
+
+pwsh -NoProfile -File ./infra/retest.ps1 -PullIfMissing 会依次探测项目虚拟环境、PATH 和当前用户 uv 管理的 Python，跳过 WindowsApps 占位程序，要求 3.11+。显式 -Python 优先且不回退。静态校验通过后检查服务端，仅当明确返回 No such image 且指定该开关时拉取 postgres:16-bookworm。默认不下载。预检失败见 env.log、image.log 或 pull.log。
