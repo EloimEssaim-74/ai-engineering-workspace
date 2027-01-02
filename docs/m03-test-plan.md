@@ -44,3 +44,21 @@
 | B4 | cmd/worker/main.go、tests/scheduling_test.go、tests/failover_test.go | 单协调器与两个真实进程，执行 F01–F13，原有 24 项继续通过 |
 
 拟运行 go test -count=1 ./...、go test -race -count=10 ./...、go vet ./...。记录版本、设备、命令、退出码、时钟步进、种子、PID、代次、轮次和事件数，不记录令牌。失败保留可复跑轨迹。无健康执行器、永久 I/O 故障或反复超时不作最终完成承诺。
+
+## 实施用例映射
+
+| 编号 | 实施证据 |
+|---|---|
+| F01–F02 | TestRealWorkersFailureAndRestart 两个真实 Worker 重派实验；TestF01F02F05ExpiryAndLate |
+| F03 | TestF03HardLimit，假钟覆盖 59.999 与 60 秒 |
+| F04–F05 | TestF04AndF09ConcurrentResults、TestF04TwoWorkersAndF08ConcurrentScan、TestF01F02F05ExpiryAndLate |
+| F06 | TestRealWorkersFailureAndRestart、TestMigrationRPCRecovery、TestF06F13ReplayValidation，恢复中再次打开是设计覆盖，未单独强杀 Recover 的写入窗口 |
+| F07 | TestCompletionResponseLost、TestF07F12Replays、TestWorkerRetriesClaimAndQueriesLostCompletion |
+| F08 | TestF08RenewBoundary、TestF04TwoWorkersAndF08ConcurrentScan，假钟与真实并发 |
+| F09 | TestF04AndF09ConcurrentResults |
+| F10 | TestSchedulePublicationCrash 六个真实子进程窗口（通用事件发布层），TestEventRecoveryWindows 六个有效业务历史恢复对照；未在生产服务内插入崩溃开关 |
+| F11 | TestScheduleMigration、TestMigrationRPCRecovery；未就绪根模拟迁移中断，未强杀迁移 CLI |
+| F12 | TestF07F12Replays、TestMigrationRPCRecovery、Worker 重试测试 |
+| F13 | TestScheduleCorruption、TestRejectIllegalTerminalHistory、TestScheduleEventChain |
+
+完全执行本机行为验收。实际进程实验使用普通可执行文件，假钟测试验证精确时间边界；不引入 Docker。关于 F06、F10、F11 的注入层次如表所示。

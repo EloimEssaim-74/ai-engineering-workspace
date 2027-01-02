@@ -30,3 +30,9 @@ cmd/server 覆盖真实入口重启，tests 覆盖双窗口、断连和并发，
 M02 无阻塞。M03 待定租约和执行轮次协议，先定义恢复后的拒绝规则。
 ## 10. 相关文档索引与变更记录
 2027-01-01 从 M01 内存服务扩展至 [不可变记录](docs/storage.md)。见 [路线](docs/plan.md) 与 [交接](docs/handoff.md)。
+
+## M03 实施说明
+
+默认 M02 接口保持原样。显式 -schedule 接入 v2；[协议](docs/m03-protocol.md) 为详细契约，[设计](docs/m03-design.md) 描述事件恢复。[README](README.md) 提供初始化、离线迁移与运行命令。
+
+本地测试使用 Go 标准库、临时目录、系统分配的回环端口。tests/TestRealWorkersFailureAndRestart 在临时目录构建真实 server 与 worker 二进制，并在执行窗口终止进程，运行约数十秒。go test -short 跳过这一真实进程实验，完整验收不得使用 -short。Race 运行测试二进制及进程集成测试，后者启动的普通 go build 子进程不带 race；期望更深入的进程内检测可另建 -race 二进制。无需 Docker。
