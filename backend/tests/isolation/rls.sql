@@ -25,3 +25,30 @@ BEGIN
  IF EXISTS (SELECT FROM tenant) THEN RAISE EXCEPTION 'context leaked'; END IF;
 END $$;
 ROLLBACK;
+
+-- Separate top-level transactions, same backend session. Never clear the GUC manually.
+SET ROLE p02_app;
+BEGIN;
+SELECT set_config('p02.tenant','A',true);
+COMMIT;
+DO $$
+BEGIN
+ IF NULLIF(current_setting('p02.tenant',true),'') IS NOT NULL THEN
+  RAISE EXCEPTION 'tenant survived commit';
+ END IF;
+ IF (SELECT count(*) FROM pg_class WHERE relnamespace='public'::regnamespace
+     AND relname IN ('tenant','membership','department','affiliation','knowledge_base','kb_grant')
+     AND relrowsecurity AND relforcerowsecurity AND relowner <> current_user::regrole) <> 6 THEN
+  RAISE EXCEPTION 'missing FORCE RLS or application owns tenant table';
+ END IF;
+END $$;
+BEGIN;
+SELECT set_config('p02.tenant','B',true);
+ROLLBACK;
+DO $$
+BEGIN
+ IF NULLIF(current_setting('p02.tenant',true),'') IS NOT NULL THEN
+  RAISE EXCEPTION 'tenant survived rollback';
+ END IF;
+END $$;
+RESET ROLE;

@@ -1,5 +1,7 @@
 # 企业级 Agent 与 RAG 系统
 
+2027-01-02 · [M02-B 验收与阻塞](docs/M02.md)。FastAPI 合同通过，22 项通过、11 项后续失败。Docker 管道拒绝、psycopg 缺包，下一步仅补 PostgreSQL 实测。以下为历史记录。
+
 2027-01-01 · [M02 更新与 CTRL 交接](docs/M02.md)。M01 基础检索 1707f15，M02 应用层通过，PostgreSQL RLS 和 FastAPI 接入待验。下一步仅补 M02 验收。下方为历史记录。
 
 2027-01-01 · M00 工程准备完成。先读[工程里程碑](docs/plan.md)与[目录分工](AGENTS.md)，再进入 M01。运行日志仅保留在本机。

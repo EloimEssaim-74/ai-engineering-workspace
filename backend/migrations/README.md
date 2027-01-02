@@ -1,5 +1,9 @@
 # P02 专属测试库
 
+## 2027-01-02 · 自动复验
+
+在 backend 执行 uv sync --locked --group postgres，确保系统提供 libpq、Docker 本地 postgres:16 镜像，随后 .venv/Scripts/python.exe migrations/verify_pg.py。使用本机 Docker context，每轮创建独立临时容器，数据为 tmpfs，端口仅随机映射到回环。每次以迁移账号建表后切换 p02_app 测试，检查六表 FORCE RLS、跨租户读写、提交与回滚后同连接上下文，再跑四组 PostgreSQL 身份测试。容器单独停止并自动移除。连续两轮全部成功才通过。脚本不回退 SQLite。下方为手工诊断路径。
+
 仅在独立空 PostgreSQL 实例建立 p02_disposable。禁止复用 P04 或其他集群。使用拥有建角色权限的迁移用户，在 backend 运行以下命令，PGHOST 设置为 127.0.0.1，PGPORT 指向专属实例。连接凭据由本机环境提供。
 
 ```powershell
@@ -10,6 +14,6 @@ if (!$env:P02_TEST_DSN) { throw '缺少 PostgreSQL 测试连接' }
 .venv/Scripts/python.exe -m pytest -s -q tests/isolation
 ```
 
-迁移为一次性初始化，重建使用全新实例。测试需要 psycopg 3，当前离线环境无法锁定该可选包。业务使用非表所有者、无 BYPASSRLS 的 p02_app 权限，按请求独占连接。全局账号和会话由可信服务查询，不接受客户端提供的角色或 SQL。租户策略依赖服务设置事务上下文。测试中每例外层事务回滚，SQL 专项独立验证上下文为空及跨租户写入拒绝。
+迁移为一次性初始化，重建使用全新实例。postgres 依赖组已锁定 psycopg 3.3.3。业务使用非表所有者、无 BYPASSRLS 的 p02_app 权限，按请求独占连接。全局账号和会话由可信服务查询，不接受客户端提供的角色或 SQL。租户策略依赖服务设置事务上下文。测试中每例外层事务回滚，SQL 专项独立验证上下文为空及跨租户写入拒绝。
 
 未设置 P02_TEST_DSN 时使用独立 SQLite 临时文件，只验证应用逻辑、外键和可重建性，不覆盖 PostgreSQL RLS。

@@ -2,10 +2,11 @@
 name = "enterprise-agent-rag"
 version = "0.1.0"
 requires-python = ">=3.10,<3.11"
-dependencies = ["numpy==2.2.6", "onnxruntime==1.23.2", "tokenizers==0.23.3"]
+dependencies = ["fastapi==0.162.5", "numpy==2.2.6", "onnxruntime==1.23.2", "tokenizers==0.23.3"]
 
 [dependency-groups]
-dev = ["pytest>=8.3,<10"]
+postgres = ["psycopg==3.3.3"]
+dev = ["httpx2==2.14.0", "pytest>=8.3,<10"]
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]
