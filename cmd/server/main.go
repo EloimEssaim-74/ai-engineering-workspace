@@ -25,12 +25,19 @@ const (
 func main() {
 	addr := flag.String("addr", defaultAddr, "listen address (loopback recommended)")
 	dir := flag.String("data", "tasks.db", "dedicated task directory (empty for ephemeral mode)")
+	schedule := flag.String("schedule", "", "M03 initialized schedule root")
 	flag.Parse()
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
-	if err := servePersistent(ctx, *addr, os.Stderr, *dir); err != nil {
+	var err error
+	if *schedule != "" {
+		err = serveScheduling(ctx, *addr, os.Stderr, *schedule, os.Getenv("P03_REGISTER_TOKEN"), os.Getenv("P03_QUERY_TOKEN"))
+	} else {
+		err = servePersistent(ctx, *addr, os.Stderr, *dir)
+	}
+	if err != nil {
 		fmt.Fprintln(os.Stderr, "server:", err)
 		os.Exit(1)
 	}
@@ -53,6 +60,42 @@ func servePersistent(ctx context.Context, addr string, logW io.Writer, dir strin
 			return fmt.Errorf("open task journal: %w", err)
 		}
 	}
+	return serveHandler(ctx, addr, logW, rpc.NewHandler(svc))
+}
+
+func serveScheduling(ctx context.Context, addr string, logW io.Writer, root, register, query string) error {
+	host, _, err := net.SplitHostPort(addr)
+	if err != nil || net.ParseIP(host) == nil || !net.ParseIP(host).IsLoopback() {
+		return fmt.Errorf("schedule requires loopback address")
+	}
+	svc, err := rpc.OpenScheduling(root, register, query)
+	if err != nil {
+		return err
+	}
+	scanCtx, cancel := context.WithCancel(ctx)
+	defer cancel()
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		ticker := time.NewTicker(250 * time.Millisecond)
+		defer ticker.Stop()
+		for {
+			select {
+			case <-scanCtx.Done():
+				return
+			case <-ticker.C:
+				if err := svc.Scan(); err != nil {
+					fmt.Fprintln(logW, "scheduler scan:", err)
+					return
+				}
+			}
+		}
+	}()
+	defer func() { cancel(); <-done }()
+	return serveHandler(ctx, addr, logW, svc.Handler())
+}
+
+func serveHandler(ctx context.Context, addr string, logW io.Writer, handler http.Handler) error {
 	ln, err := net.Listen("tcp", addr)
 	if err != nil {
 		return err
@@ -60,7 +103,7 @@ func servePersistent(ctx context.Context, addr string, logW io.Writer, dir strin
 	fmt.Fprintf(logW, "listening on %s\n", ln.Addr())
 
 	srv := &http.Server{
-		Handler:           rpc.NewHandler(svc),
+		Handler:           handler,
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 	errCh := make(chan error, 1)
