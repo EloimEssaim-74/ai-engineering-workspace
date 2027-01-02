@@ -86,4 +86,6 @@ def create_app(connect, origin):
 
     for method, path, operation in ROUTES:
         app.add_api_route("/api/v1/" + path, handler(operation), methods=[method], name=operation)
+    from app.api.ingestion import register
+    register(app, connect, origin, error)
     return app

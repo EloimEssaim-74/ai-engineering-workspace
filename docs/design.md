@@ -75,9 +75,10 @@ results/                 每次本机运行单独目录
 | POST /tenants、PATCH /tenants/{id} | 企业名称、状态、配额 → 租户摘要 |
 | POST /members、PATCH /members/{id}、POST /departments | 邀请或调整成员、部门 → 授权版本 |
 | POST /knowledge-bases、PUT /knowledge-bases/{id}/grants | 名称、部门权限列表 → 更新后的授权 |
-| POST /knowledge-bases/{id}/documents | 文件、可选文档 ID、幂等键 → 202 与 job_id |
+| POST /knowledge-bases/{id}/documents | 原始文件体 application/octet-stream、filename/document_id 查询参数、Idempotency-Key → 202 与作业 |
 | GET /jobs/{id}、POST /jobs/{id}/retry | 作业 ID → 状态、进度或新尝试 |
-| POST /documents/{id}/publish、POST /documents/{id}/archive | 版本、预期当前版本 → 新状态，回滚复用发布 |
+| POST /documents/{id}/publish、POST /documents/{id}/archive | JSON kb、version、expected → 当前版本，回滚复用发布 |
+| GET /knowledge-bases/{kb}/versions/{version}/chunks/{ordinal} | 显式已发布版本片段与来源，重算授权 |
 | POST /answers | question、kb_ids、可选 conversation_id → status、answer、citations、request_id |
 | GET /citations/{id}、GET /conversations/{id}、POST /feedback | 可见原页或段、历史消息、反馈回执 |
 | POST /comparisons、GET /runs/{id} | 两版 ID、对比字段 → run_id、逐项证据和停止原因 |
@@ -94,3 +95,7 @@ results/                 每次本机运行单独目录
 ## 技术依据
 
 通过 Context7 对照 [FastAPI 分组路由](https://fastapi.tiangolo.com/tutorial/bigger-applications/)、[pgvector 过滤和迭代扫描](https://github.com/pgvector/pgvector#filtering)、[LangGraph 步数控制](https://docs.langchain.com/oss/python/langgraph/graph-api-control-flow)。近似索引可能在过滤后返回不足 K 条，启用前以授权集合内精确检索为对照。数据库权限边界参考 [PostgreSQL 行级安全](https://www.postgresql.org/docs/current/ddl-rowsecurity.html)。
+
+## M03 当前实现
+
+具体原件存储、作业状态、RLS、坐标与接口详见 [M03](M03.md)。本轮数据库内 BYTEA 原件和归一化 JSON 向量作为原子持久化基线，pgvector 与容量优化留待后续；Worker 独立进程按租户领取。

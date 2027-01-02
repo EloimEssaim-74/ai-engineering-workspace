@@ -81,6 +81,10 @@ class Identity:
 
     def member(self, tenant, uid):
         self.bind(tenant)
+        # Serialize tenant authority mutations with ingestion/publish. Session
+        # locks remain per token; PostgreSQL deadlock rollback is retriable.
+        if self.pg:
+            self.run("SELECT tenant_id FROM tenant WHERE tenant_id=? FOR UPDATE", tenant)
         row = self.run("""SELECT role FROM membership JOIN tenant USING(tenant_id)
             WHERE tenant_id=? AND uid=? AND membership.active=1 AND tenant.active=1""",
                        tenant, uid).fetchone()

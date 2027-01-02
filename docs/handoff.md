@@ -1,5 +1,7 @@
 # 当前交接 · Enterprise Agent RAG
 
+2027-01-02 · M03 入库开发与非 Docker 验收完成（29 项通过，原始 3 项通过，11 项后续未选）；真实 PostgreSQL 双轮验收由用户执行，尚未通过。M02 e783607 已由 CTRL 完成实库验收。 见 [M03](M03.md)。当前分支 feat/m03-ingestion，下一步只执行 infra/verify_m03.ps1、核对 PASS 与 CTRL 交接；未进入 M04。以下为历史记录。
+
 2027-01-02 · [M02-B 验收与阻塞](M02.md)。FastAPI 合同通过，22 项通过、11 项后续失败。Docker 管道拒绝、psycopg 缺包，下一步仅补 PostgreSQL 实测。以下为历史记录。
 
 2027-01-01 · [M02 更新与 CTRL 交接](M02.md)。M01 基础检索 1707f15，M02 应用层通过，PostgreSQL RLS 和 FastAPI 接入待验。下一步仅补 M02 验收。下方为历史记录。

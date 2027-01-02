@@ -1,5 +1,9 @@
 # P02 专属测试库
 
+## M03 / v0.3
+
+从普通桌面 PowerShell 7 执行项目 infra/verify_m03.ps1（完整路径和 PASS 见 [M03](../../docs/M03.md)）。先 001、002，再 003、004；迁移 SQL 以独立事务执行，升级不清空现有 M02 数据。每次验证使用独立 tmpfs 数据库与随机回环端口，验证 RLS、M02 与 M03 回归，然后停止本次容器。Python 不调用 Docker。M03 实库未验，不以 SQLite 代替。以下为 M02 历史说明；真实 M02 证据见 CTRL 20270102-m02.md。
+
 ## 2027-01-02 · 自动复验
 
 在 backend 执行 uv sync --locked --group postgres，确保系统提供 libpq、Docker 本地 postgres:16 镜像，随后 .venv/Scripts/python.exe migrations/verify_pg.py。使用本机 Docker context，每轮创建独立临时容器，数据为 tmpfs，端口仅随机映射到回环。每次以迁移账号建表后切换 p02_app 测试，检查六表 FORCE RLS、跨租户读写、提交与回滚后同连接上下文，再跑四组 PostgreSQL 身份测试。容器单独停止并自动移除。连续两轮全部成功才通过。脚本不回退 SQLite。下方为手工诊断路径。
