@@ -25,3 +25,6 @@ backups/
 !/results/20261227_bge/
 /results/20261227_bge/*
 !/results/20261227_bge/demo.py
+
+# Python tempfile may fall back to backend cwd during M03 verification.
+/backend/p02-m03-*/
