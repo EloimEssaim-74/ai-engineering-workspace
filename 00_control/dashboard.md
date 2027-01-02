@@ -2,10 +2,10 @@
 
 |项目|阶段|目标|小时|本周验收|
 |---|---|---|---:|---|
-|[P01 · 自动微分](../01_micrograd/docs/handoff.md)|M01 C通过|S4|10|M02 中心差分与错符号反例，另验重复反传解释|
-|[P02 · 企业知识库](../02_enterprise-agent-rag/docs/handoff.md)|M02 C通过|S4|14|双轮 PostgreSQL RLS 与身份验收通过，待主线同步后安排 M03 文档入库|
-|[P03 · 分布式服务](../03_distributed-backend/docs/handoff.md)|M02 C通过|S3|8|M02 回归通过，M03-A 文档待评审，暂停实现|
-|[P04 · 全栈账本](../04_fullstack-db/docs/handoff.md)|M02 C通过|S3|6|实库双轮验证通过，待远端同步，不进入 M03|
+|[P01 · 自动微分](../01_micrograd/docs/handoff.md)|M02-A 已交出，暂停|S4|10|保留 7d071b0 脚手架及个人待验，不安排开发，等用户恢复|
+|[P02 · 企业知识库](../02_enterprise-agent-rag/docs/handoff.md)|M02 C通过|S4|14|自主完成 M03/v0.3 文档解析、异步入库、幂等、版本发布回滚，实库部署交用户|
+|[P03 · 分布式服务](../03_distributed-backend/docs/handoff.md)|M02 C通过|S3|8|自主完成 M03 B1–B4 两 Worker 调度与 13 项故障验证，Docker部署交用户|
+|[P04 · 全栈账本](../04_fullstack-db/docs/handoff.md)|M02 C通过|S3|6|自主完成 M03 FastAPI 事务创建查询审计，真实PG部署验收交用户|
 |[P05 · RoboEval M03.1：判定器接入 worker](../../../../05_Graduation/gradu_repo/docs/handoff.md)|M02.9|S4|16|M03.1 判定器兼容接入 xl_worker 与逐回合记录，保持离线 CPU 范围|
 
 ## 2027-01-02 里程碑合并已落地
