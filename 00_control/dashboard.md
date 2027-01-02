@@ -8,6 +8,17 @@
 |[P04 · 全栈账本](../04_fullstack-db/docs/handoff.md)|M02 实库阻塞|S3|6|隔离 PostgreSQL 两轮升降级、约束与回滚，暂缓 M03|
 |[P05 · RoboEval M03.1：判定器接入 worker](../../../../05_Graduation/gradu_repo/docs/handoff.md)|M02.9|S4|16|M03.1 判定器兼容接入 xl_worker 与逐回合记录，保持离线 CPU 范围|
 
+## 2027-01-02 里程碑合并已落地
+
+- 用户确认合并 Platform 与 P01–P04 可合并里程碑；P05 暂缓。已普通快进推送并重新 `fetch` 对齐：
+  - `platform/main` → `e764f6c`（公共基础设施）；
+  - `p01/main` → `ca84e67`（M01 C 通过，D 待验）；
+  - `p02/main` → `1707f15`（M01，首次建立；M02 `cc6a1a2` 未合）；
+  - `p03/main` → `fa5aba5`（M01 `2836332` → M02 `fa5aba5`，C 通过）；
+  - `p04/main` → `41293c4`（M01；M02 `13aa79e` 实库阻塞未合）。
+- 六个仓本地 `main` 与远端逐个相等并设置 upstream；功能分支与未跟踪 WIP 原样保留。
+- [git-workflow.md](git-workflow.md) 已写入逐 M 收尾流程：独立验收 C → 只对已验收 SHA 核祖先并快进 → 全仓重拉 → 更新总控记录并推送；未验收/部分通过/阻塞的 M 不合并。
+
 ## GitHub 总远端库
 
 2027-01-01 · [GitHub 总远端库](git-workflow.md) 已推送当前验收成果：`control/main` `d62a7fe`、`p01/feat/m01-autodiff` `ca84e67`，新增 `p02/feat/m01-dense` `1707f15`、`p02/feat/m02-identity` `cc6a1a2`、`p03/feat/m02-recovery` `fa5aba5`、`p04/feat/m02-postgres` `13aa79e`；P02 已补 `origin` 与 fetch refspec。远端现有 18 个分支，默认 `control/main`；推送后重拉远端跟踪引用与本地一致。后续每日由总控先拉取远端，项目本地开发和验证后经总控审核再合并/推送；未提交 WIP 与未跟踪产物未推送。

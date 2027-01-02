@@ -1,5 +1,16 @@
 # 2027-01-01 总控首次交接
 
+## 2027-01-02 · 已验收里程碑合并主线与重拉取
+
+- 依据用户确认（P05 暂缓；Platform 直接合并；P01–P04 可合并部分全部合并），总控已把以下已验证提交仅快进到远端主线，未使用强推：
+  - `platform/main`：`91fb8ad..e764f6c`（Platform 公共基础设施；22 项单测、真实 Docker 栈）；
+  - `p01/main`：`7a5f71c..ca84e67`（M01 工程 C 通过；个人 D 仍待验）；
+  - `p02/main`：首次建立在 `1707f15`（M01 基础检索）；M02 `cc6a1a2` 仅保留在 `p02/feat/m02-identity`（21 通过、11 未实现，PostgreSQL RLS/FastAPI 待验），未合入；
+  - `p03/main`：先 `7b6186b..2836332`（M01），再 `2836332..fa5aba5`（M02 工程 C 通过；24 项、race、vet、t04 通过）；
+  - `p04/main`：`255b92d..41293c4`（M01 契约与样例，验证器 exit 0，用户确认纳入）；M02 `13aa79e` 实库仍阻塞，保留在 `p04/feat/m02-postgres`，未合入。
+- 合并后已对 CTRL、Platform、P01–P04 六个仓重新 `git fetch origin`；各仓本地 `main` 已快进至与 `origin/<ns>/main` 完全一致并设置 upstream。各项目当前 feature 工作树保持原分支（Platform/P01 在目标提交，P02 `feat/m02-identity` `cc6a1a2`，P03 `feat/m02-recovery` `fa5aba5`，P04 `feat/m02-postgres` `13aa79e`）；P02 未跟踪骨架、规则与演示原样保留；P05 未动。
+- [git-workflow.md](git-workflow.md) 已补记每个 P、每个 M 的固定收尾：项目提交并释放 → 总控独立验收 → 仅以已验收提交 SHA 核祖先并快进 `<ns>/main` → 全仓重拉并核对主线 → 登记交接/看板/合并记录 → 推送 control/main。未验收、部分通过或阻塞的 M 不因分支存在而合并；个人 D 不因合并变为通过。下一步继续按 2027-01-02 计划推进各项目下一 M；Platform 在新项目出现前保持无开发动作。
+
 2027-01-01 · [四仓验收](reports/20270101-review.md) P01 转 M02 差分，P03 转 M03 重派；P02 补 PG 与 HTTP，P04 补实库迁移。四仓已释放，个人掌握待验，远端同步待恢复。
 四仓按编号迁入，原 micrograd、Enterprise-Agent-RAG、engine/distributed-backend、engine/fullstack-db 旧路径失效。P05 留原址。四仓均无首次提交，P04 已暂存，禁止混入。RAG 使用 backend/.venv/Scripts/python.exe -m pytest，旧启动器可能指向旧目录。
 接续先运行 manage.ps1 git 和 validate，按首周表从 P01 失败用例与 P05 Reach 判定开始。未执行项目功能开发。

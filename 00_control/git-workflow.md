@@ -18,18 +18,22 @@
 | `Platform` | `feat/platform-common-infra` | `platform/feat/platform-common-infra` |
 | `01_micrograd` | `main` | `p01/main` |
 | `01_micrograd` | `feat/m01-autodiff` | `p01/feat/m01-autodiff` |
-| `02_enterprise-agent-rag` | `main` | `p02/main`（首个干净提交后建立） |
+| `02_enterprise-agent-rag` | `main` | `p02/main`（M01 `1707f15` 已建立） |
+| `02_enterprise-agent-rag` | `feat/m01-dense` | `p02/feat/m01-dense` |
+| `02_enterprise-agent-rag` | `feat/m02-identity` | `p02/feat/m02-identity` |
 | `03_distributed-backend` | `main` | `p03/main` |
 | `03_distributed-backend` | `feat/m01-rpc` | `p03/feat/m01-rpc` |
+| `03_distributed-backend` | `feat/m02-recovery` | `p03/feat/m02-recovery` |
 | `04_fullstack-db` | `main` | `p04/main` |
 | `04_fullstack-db` | `feat/m01-contract` | `p04/feat/m01-contract` |
+| `04_fullstack-db` | `feat/m02-postgres` | `p04/feat/m02-postgres` |
 | `gradu_repo`（P05） | `main` | `p05/main` |
 | `gradu_repo`（P05） | `refactor/architecture-v2-v4` | `p05/refactor/architecture-v2-v4` |
 | `gradu_repo`（P05） | `feature/m02-xlerobot` | `p05/feature/m02-xlerobot` |
 | `gradu_repo`（P05） | `feature/v2-runtime` | `p05/feature/v2-runtime` |
 | `gradu_repo`（P05） | `feature/m02-9-rust-executor` | `p05/feature/m02-9-rust-executor` |
 
-P02 尚无提交与远端分支；P02 的当前未跟踪文件不得加入 P02 的首次提交，也不得混入其他仓。
+P02 的 `p02/main` 已于 2027-01-02 建立在 M01 `1707f15`；本地 `feat/m02-identity` `cc6a1a2` 仍在途。P02 的未提交/未跟踪骨架、规则与演示不得混入任何合并或其他仓。
 
 ## 每日流程
 
@@ -38,8 +42,26 @@ P02 尚无提交与远端分支；P02 的当前未跟踪文件不得加入 P02 �
 3. **分派任务**：总控把经过核对的任务写入项目交接或任务包，写明任务号、允许路径、验收命令与证据、停止条件。项目会话在获准后 claim 自己仓库；同仓不并发写入，子代理不操作 Git。
 4. **项目本地开发**：项目主代理只在自己的仓库和本地分支工作，按路径暂存和本地提交，保留他人改动，不把未提交 WIP 带入提交；更新项目 `docs/handoff.md` 与证据位置，逐步 `save`，完成或交出前 `release`。
 5. **总控审核**：总控核对项目分支的 `git status -sb`、`git diff`、`git diff --cached`、提交记录、测试日志和交接证据；必要时重跑相关测试。未验证项标为待验，不凭聊天或计划认定完成。
-6. **提交/合并到 GitHub**：审核通过后，总控把该任务分支推送到 `<ns>/<branch>`；里程碑验收通过且决定合入项目主线时，才将已验证提交合并到 `<ns>/main`。合并与推送由总控执行；不使用 `git add .`，不夹带未审核改动，不强推。
-7. **推送后核对**：用 `gh api repos/EloimEssaim-74/ai-engineering-workspace/branches --paginate --jq '.[].name'` 或 `git ls-remote origin` 核对远端分支；在总控 handoff 和看板记录提交摘要、远端分支与未推送在途内容。
+6. **每个 M 的收尾（验收→合并→重拉取）**：项目子会话完成一个 M，提交、更新证据并 `save`/`release` 后，总控执行：
+   1. 独立验收工程 C（差异、测试证据、公开库安全、未跟踪文件不打包）；个人 D 单独记录，不因合并变为通过。
+   2. `git fetch origin`，确认 `origin/<ns>/main` 是**已验收里程碑提交 SHA** 的祖先；不要合并带未验收后续提交的分支尖端。部分通过、阻塞或未验的 M 留在功能分支。
+   3. 仅对已验收提交做快进：`git push origin <verified-sha>:refs/heads/<ns>/main`；同一里程碑链可分次快进（如 P03 M01→M02），禁止强推。首次无主线时由该提交建立主线（P02 M01）。
+   4. 推送后对所有仓 `git fetch origin`，把本地 `main` 指到 `origin/<ns>/main` 并设置 upstream；不切换、不重写子会话的 feature 工作树，不碰未跟踪文件。
+   5. 在总控 `handoff.md`、`dashboard.md` 与本文件“里程碑合并记录”登记提交、前后主线、证据与待验项；提交并推送 `control/main`。项目 handoff 由项目会话下一轮维护，总控不代替其认领。
+7. **推送后核对**：用 `git ls-remote origin` 核对远端分支与主线指向，核对各仓本地 `main` 与 `origin/<ns>/main` 相等；在总控 handoff 和看板记录提交摘要、远端分支与未推送在途内容。
+
+## 里程碑合并记录
+
+| 日期 | 仓库/里程碑 | 已验证提交 | 合并前主线 | 合并后主线 | 证据/边界 |
+|---|---|---|---|---|---|
+| 2027-01-02 | Platform 公共基础设施 | `e764f6c` | `91fb8ad` | `e764f6c` | 22 项单测、真实 Docker 栈；用户确认合并；新项目前不开发 |
+| 2027-01-02 | P01 M01 | `ca84e67` | `7a5f71c` | `ca84e67` | 工程 C 通过；个人 D 待验 |
+| 2027-01-02 | P02 M01 | `1707f15` | 无主线 | `1707f15` | 新建 `p02/main`；M02 `cc6a1a2` 部分通过不合入 |
+| 2027-01-02 | P03 M01 | `2836332` | `7b6186b` | `2836332` | 先快进 M01 |
+| 2027-01-02 | P03 M02 | `fa5aba5` | `2836332` | `fa5aba5` | M01→M02；C 通过；24 项/race/vet/t04 |
+| 2027-01-02 | P04 M01 | `41293c4` | `255b92d` | `41293c4` | 契约校验器 exit 0；用户确认纳入；M02 `13aa79e` 实库阻塞不合入 |
+
+2027-01-02：用户明确 P05 暂缓，本周末聚焦 P01–P04；Platform 合并后在新项目出现前没有开发动作。`p02/main`、`p01/main`、`p03/main`、`p04/main` 已在合并后重新 `fetch`，本地 `main` 与远端逐个核对一致并设置 upstream；P02 未跟踪 WIP 保持原样。
 
 ## 审核清单
 
