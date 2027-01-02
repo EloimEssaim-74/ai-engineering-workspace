@@ -18,7 +18,7 @@
 | `Platform` | `feat/platform-common-infra` | `platform/feat/platform-common-infra` |
 | `01_micrograd` | `main` | `p01/main` |
 | `01_micrograd` | `feat/m01-autodiff` | `p01/feat/m01-autodiff` |
-| `02_enterprise-agent-rag` | `main` | `p02/main`（M01 `1707f15` 已建立） |
+| `02_enterprise-agent-rag` | `main` | `p02/main`（M02 `e783607` 已合并） |
 | `02_enterprise-agent-rag` | `feat/m01-dense` | `p02/feat/m01-dense` |
 | `02_enterprise-agent-rag` | `feat/m02-identity` | `p02/feat/m02-identity` |
 | `03_distributed-backend` | `main` | `p03/main` |
@@ -33,7 +33,7 @@
 | `gradu_repo`（P05） | `feature/v2-runtime` | `p05/feature/v2-runtime` |
 | `gradu_repo`（P05） | `feature/m02-9-rust-executor` | `p05/feature/m02-9-rust-executor` |
 
-P02 的 `p02/main` 已于 2027-01-02 建立在 M01 `1707f15`；本地 `feat/m02-identity` `cc6a1a2` 仍在途。P02 的未提交/未跟踪骨架、规则与演示不得混入任何合并或其他仓。
+P02 的 `p02/main` 已于 2027-01-02 合并到 M02 `e783607`；本地 `feat/m02-identity` 同为 `e783607`。P02 的未提交/未跟踪骨架、规则、演示及 pytest 临时目录不得混入任何合并或其他仓。P03 `docs/m03-a-review`（`b5ff12d`）仍是待评审的 M03-A 设计分支，不并入 M02 主线。
 
 ## 每日流程
 
@@ -60,8 +60,10 @@ P02 的 `p02/main` 已于 2027-01-02 建立在 M01 `1707f15`；本地 `feat/m02-
 | 2027-01-02 | P03 M01 | `2836332` | `7b6186b` | `2836332` | 先快进 M01 |
 | 2027-01-02 | P03 M02 | `fa5aba5` | `2836332` | `fa5aba5` | M01→M02；C 通过；24 项/race/vet/t04 |
 | 2027-01-02 | P04 M01 | `41293c4` | `255b92d` | `41293c4` | 契约校验器 exit 0；用户确认纳入；M02 `13aa79e` 实库阻塞不合入 |
+| 2027-01-02 | P02 M02 | `e783607` | `1707f15` | `e783607` | C 通过；双轮 PostgreSQL 16.16 重建+RLS、每轮 4/4 身份测试；FastAPI 合同用 SQLite；个人 D 待验；M03 未合 |
+| 2027-01-02 | P04 M02 | `f0cc64b` | `41293c4` | `f0cc64b` | C 通过；PostgreSQL 16.16 双轮独立重建、约束与回滚；个人 D 待验；M03 未合 |
 
-2027-01-02：用户明确 P05 暂缓，本周末聚焦 P01–P04；Platform 合并后在新项目出现前没有开发动作。`p02/main`、`p01/main`、`p03/main`、`p04/main` 已在合并后重新 `fetch`，本地 `main` 与远端逐个核对一致并设置 upstream；P02 未跟踪 WIP 保持原样。
+2027-01-02：用户明确 P05 暂缓，本周末聚焦 P01–P04；Platform 合并后在新项目出现前没有开发动作。`p02/main`、`p01/main`、`p03/main`、`p04/main` 已在合并后重新 `fetch`，本地 `main` 与远端逐个核对一致并设置 upstream；P02 未跟踪 WIP 保持原样。后段用户确认 P02–P04 M02 验收完成后，已把 `p02/main` 从 `1707f15` 快进到 `e783607`、`p04/main` 从 `41293c4` 快进到 `f0cc64b`，并同时推送两条 M02 功能分支；`p03/main` 保持 `fa5aba5`，其 M03-A 设计分支未推送、未合并。
 
 ## 审核清单
 

@@ -8,6 +8,13 @@
 |[P04 · 全栈账本](../04_fullstack-db/docs/handoff.md)|M02 C通过|S3|6|自主完成 M03 FastAPI 事务创建查询审计，真实PG部署验收交用户|
 |[P05 · RoboEval M03.1：判定器接入 worker](../../../../05_Graduation/gradu_repo/docs/handoff.md)|M02.9|S4|16|M03.1 判定器兼容接入 xl_worker 与逐回合记录，保持离线 CPU 范围|
 
+## 2027-01-02 M02 提交、合并与重拉取完成
+
+- P02：`p02/feat/m02-identity` 与 `p02/main` 已推送至 `e783607`，本地 `main` 快进并设置 upstream；双轮 PostgreSQL 16.16、每轮 4/4 身份测试及 FastAPI 合同（SQLite）已按 [M02 复核](reports/20270102-m02.md) 验收，个人 D 待验。未跟踪 WIP 与 pytest 临时目录保留，未纳入提交。
+- P04：`p04/feat/m02-postgres` 与 `p04/main` 已推送至 `f0cc64b`，本地 `main` 快进并设置 upstream；PostgreSQL 16.16 双轮独立重建、约束与回滚通过，个人 D 待验。
+- P03：M02 `fa5aba5` 已在 `p03/main`，`feat/m02-recovery` 与其一致；待评审的 `docs/m03-a-review` `b5ff12d` 保留为本地设计分支，未推送、未合并。
+- 三仓均已重新 `fetch`，本地 `main` 与对应远端引用一致；CTRL/P02/P04 本轮写租约已释放，P03 保持释放。下一步继续按 [M03 派工](sprints/2027-01-02-m03-dispatch.md) 推进。
+
 ## 2027-01-02 里程碑合并已落地
 
 - 用户确认合并 Platform 与 P01–P04 可合并里程碑；P05 暂缓。已普通快进推送并重新 `fetch` 对齐：

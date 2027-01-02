@@ -1,8 +1,10 @@
 # 2027-01-01 总控首次交接
 
+2027-01-02 · 用户确认 P02–P04 M02 验收完成，要求提交分支、合并主线、重拉远端并交付 claim。已普通推送并快进：`p02/feat/m02-identity` 与 `p02/main` → `e783607`（`1707f15`→`e783607`）；`p04/feat/m02-postgres` 与 `p04/main` → `f0cc64b`（`41293c4`→`f0cc64b`）；`p03/main` 已是 `fa5aba5`（M02，已含 `feat/m02-recovery`），无需新合并。P02 双轮 PostgreSQL 16.16 重建与 RLS、每轮 4/4 身份测试及 FastAPI 合同（SQLite）证据见 [M02 复核](reports/20270102-m02.md)；P04 双轮 PostgreSQL 16.16 证据见其 `results/m02-r-20270102144814700`。个人 D 待验；P03 `docs/m03-a-review` `b5ff12d` 仍是待评审的 M03-A 设计草案，不并入 M02 主线。P02 未跟踪 WIP 与 pytest 临时目录保留。CTRL/P02/P04 及 P03 均 release；M03 范围按 [M03 派工](sprints/2027-01-02-m03-dispatch.md)，P02–P04 可继续领取。
+
 2027-01-02 · 用户授权 [M03 派工](file:///D:/Workspace/01_Engineering/Projects/engine/00_control/sprints/2027-01-02-m03-dispatch.md)，暂停 P01/P05，P02–P04 自主开发至 M03，部署与真实容器验收交用户，完成后释放。P02 snapshot 已核对并释放（rev155），保留旧未跟踪内容。
 
-2027-01-02 · P02/P03/P04 M02 工程验收全部通过，P02 双轮实库及 4+4 身份测试有证据。待远端同步后另行安排 M03；P02 pytest 临时锁变化待核对。个人掌握待验。
+2027-01-02 · P02/P03/P04 M02 工程验收全部通过，P02 双轮实库及 4+4 身份测试有证据；M03 已按 2027-01-02 派工开放，P02/P04 主线已在合并后同步。个人掌握待验。
 
 2027-01-02 · P02 桌面首轮日志确认 Docker Server 29.5.3、psycopg 3.3.3 与 postgres:16 镜像拉取成功，Python 子进程 docker run 仍拒绝。总控更新 06_shared/scripts/p02-verify.ps1，由普通桌面 PowerShell 直接操作本地 Docker，比较同路径/同 context 的 Python 只读探针，Python 仅负责 PG 身份回归。PowerShell 语法通过，受限端预检仍拒绝；新版实际双轮待验。原始日志 .relay/p02-20270102-145459861/verify.log。不变更系统权限、项目源码或验收标准。
 
