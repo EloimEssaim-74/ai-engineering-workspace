@@ -24,27 +24,27 @@
       "display": "P02 · 企业知识库",
       "path": "02_enterprise-agent-rag",
       "goal": "S4",
-      "stage": "M02 C通过",
+      "stage": "M03 C通过，M04 分支就绪",
       "hours": 14,
-      "task": "自主完成 M03/v0.3 文档解析、异步入库、幂等、版本发布回滚，实库部署交用户"
+      "task": "自主完成 M04/v0.5 问答、引用定位、拒答与历史重鉴权；从 feat/m04-qa 领取"
     },
     {
       "id": "P03",
       "display": "P03 · 分布式服务",
       "path": "03_distributed-backend",
       "goal": "S3",
-      "stage": "M02 C通过",
+      "stage": "M03 C通过，M04 分支就绪",
       "hours": 8,
-      "task": "自主完成 M03 B1–B4 两 Worker 调度与 13 项故障验证，Docker部署交用户"
+      "task": "自主完成 M04 独立三节点选举实验与 term/vote/leader 故障轨迹验证；从 feat/m04-election 领取"
     },
     {
       "id": "P04",
       "display": "P04 · 全栈账本",
       "path": "04_fullstack-db",
       "goal": "S3",
-      "stage": "M02 C通过",
+      "stage": "M03 C通过，M04 分支就绪",
       "hours": 6,
-      "task": "自主完成 M03 FastAPI 事务创建查询审计，真实PG部署验收交用户"
+      "task": "自主完成 M04 React+TypeScript 前端表单/列表、失败语义与 E2E；从 feat/m04-frontend 领取"
     },
     {
       "id": "P05",

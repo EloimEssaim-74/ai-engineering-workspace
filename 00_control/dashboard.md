@@ -3,10 +3,16 @@
 |项目|阶段|目标|小时|本周验收|
 |---|---|---|---:|---|
 |[P01 · 自动微分](../01_micrograd/docs/handoff.md)|M02-A 已交出，暂停|S4|10|保留 7d071b0 脚手架及个人待验，不安排开发，等用户恢复|
-|[P02 · 企业知识库](../02_enterprise-agent-rag/docs/handoff.md)|M02 C通过|S4|14|自主完成 M03/v0.3 文档解析、异步入库、幂等、版本发布回滚，实库部署交用户|
-|[P03 · 分布式服务](../03_distributed-backend/docs/handoff.md)|M02 C通过|S3|8|自主完成 M03 B1–B4 两 Worker 调度与 13 项故障验证，Docker部署交用户|
-|[P04 · 全栈账本](../04_fullstack-db/docs/handoff.md)|M02 C通过|S3|6|自主完成 M03 FastAPI 事务创建查询审计，真实PG部署验收交用户|
+|[P02 · 企业知识库](../02_enterprise-agent-rag/docs/handoff.md)|M03 C通过，M04 分支就绪|S4|14|自主完成 M04/v0.5 问答、引用定位、拒答与历史重鉴权；从 feat/m04-qa 领取|
+|[P03 · 分布式服务](../03_distributed-backend/docs/handoff.md)|M03 C通过，M04 分支就绪|S3|8|自主完成 M04 独立三节点选举实验与 term/vote/leader 故障轨迹验证；从 feat/m04-election 领取|
+|[P04 · 全栈账本](../04_fullstack-db/docs/handoff.md)|M03 C通过，M04 分支就绪|S3|6|自主完成 M04 React+TypeScript 前端表单/列表、失败语义与 E2E；从 feat/m04-frontend 领取|
 |[P05 · RoboEval M03.1：判定器接入 worker](../../../../05_Graduation/gradu_repo/docs/handoff.md)|M02.9|S4|16|M03.1 判定器兼容接入 xl_worker 与逐回合记录，保持离线 CPU 范围|
+
+## 2027-01-02 M03 合并与 M04 分支准备
+
+- 用户确认 P02–P04 M03 验收完成。三仓 M03 功能分支已普通推送并仅快进主线（无强推）：`p02/feat/m03-ingestion` → `cbb76fc`（`p02/main` `e783607`→`cbb76fc`）、`p03/feat/m03-scheduler` → `9eec3a7`（`p03/main` `fa5aba5`→`9eec3a7`）、`p04/feat/m03-backend` → `ad0bfb0`（`p04/main` `f0cc64b`→`ad0bfb0`）。
+- 合并前均核对主线为功能分支祖先、`git diff --check` 退出 0；合并后重拉并核对本地 `main` 与 `origin/<ns>/main` 相等；P02 未跟踪 WIP 保留，P03/P04 clean。M03 工程 C 通过依据见 [M03 复核](reports/20270102-m03.md) 与三仓各自交接/结果；个人 D 均待验。
+- M04 分支已从合并后主线创建、推送并切到工作树，起点与主线相同、尚无新提交：P02 `feat/m04-qa`、P03 `feat/m04-election`、P04 `feat/m04-frontend`。P02–P04 已释放（rev207/rev209/rev211），后续项目会话自行 claim M04；CTRL 于 rev202 释放后由本会话 claim rev212 同步记录。
 
 ## 2027-01-02 M02 提交、合并与重拉取完成
 

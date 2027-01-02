@@ -18,22 +18,28 @@
 | `Platform` | `feat/platform-common-infra` | `platform/feat/platform-common-infra` |
 | `01_micrograd` | `main` | `p01/main` |
 | `01_micrograd` | `feat/m01-autodiff` | `p01/feat/m01-autodiff` |
-| `02_enterprise-agent-rag` | `main` | `p02/main`（M02 `e783607` 已合并） |
+| `02_enterprise-agent-rag` | `main` | `p02/main`（M03 `cbb76fc` 已合并） |
 | `02_enterprise-agent-rag` | `feat/m01-dense` | `p02/feat/m01-dense` |
 | `02_enterprise-agent-rag` | `feat/m02-identity` | `p02/feat/m02-identity` |
+| `02_enterprise-agent-rag` | `feat/m03-ingestion` | `p02/feat/m03-ingestion` |
+| `02_enterprise-agent-rag` | `feat/m04-qa` | `p02/feat/m04-qa` |
 | `03_distributed-backend` | `main` | `p03/main` |
 | `03_distributed-backend` | `feat/m01-rpc` | `p03/feat/m01-rpc` |
 | `03_distributed-backend` | `feat/m02-recovery` | `p03/feat/m02-recovery` |
+| `03_distributed-backend` | `feat/m03-scheduler` | `p03/feat/m03-scheduler` |
+| `03_distributed-backend` | `feat/m04-election` | `p03/feat/m04-election` |
 | `04_fullstack-db` | `main` | `p04/main` |
 | `04_fullstack-db` | `feat/m01-contract` | `p04/feat/m01-contract` |
 | `04_fullstack-db` | `feat/m02-postgres` | `p04/feat/m02-postgres` |
+| `04_fullstack-db` | `feat/m03-backend` | `p04/feat/m03-backend` |
+| `04_fullstack-db` | `feat/m04-frontend` | `p04/feat/m04-frontend` |
 | `gradu_repo`（P05） | `main` | `p05/main` |
 | `gradu_repo`（P05） | `refactor/architecture-v2-v4` | `p05/refactor/architecture-v2-v4` |
 | `gradu_repo`（P05） | `feature/m02-xlerobot` | `p05/feature/m02-xlerobot` |
 | `gradu_repo`（P05） | `feature/v2-runtime` | `p05/feature/v2-runtime` |
 | `gradu_repo`（P05） | `feature/m02-9-rust-executor` | `p05/feature/m02-9-rust-executor` |
 
-P02 的 `p02/main` 已于 2027-01-02 合并到 M02 `e783607`；本地 `feat/m02-identity` 同为 `e783607`。P02 的未提交/未跟踪骨架、规则、演示及 pytest 临时目录不得混入任何合并或其他仓。P03 `docs/m03-a-review`（`b5ff12d`）仍是待评审的 M03-A 设计分支，不并入 M02 主线。
+P02 的 `p02/main` 已于 2027-01-02 从 M02 `e783607` 快进到 M03 `cbb76fc`；本地 `feat/m03-ingestion` 同为 `cbb76fc`。P02 的未提交/未跟踪骨架、规则、演示及 pytest 临时目录不得混入任何合并或其他仓。P03 `docs/m03-a-review`（`b5ff12d`）已作为 M03 设计提交纳入 `feat/m03-scheduler`；`p03/main` 已到 M03 `9eec3a7`。`p04/main` 已到 M03 `ad0bfb0`。三仓 M04 分支 `feat/m04-qa`、`feat/m04-election`、`feat/m04-frontend` 均从各自合并后的 main 创建并推送，起点分别为 `cbb76fc`、`9eec3a7`、`ad0bfb0`，尚无 M04 新提交。
 
 ## 每日流程
 
@@ -62,8 +68,13 @@ P02 的 `p02/main` 已于 2027-01-02 合并到 M02 `e783607`；本地 `feat/m02-
 | 2027-01-02 | P04 M01 | `41293c4` | `255b92d` | `41293c4` | 契约校验器 exit 0；用户确认纳入；M02 `13aa79e` 实库阻塞不合入 |
 | 2027-01-02 | P02 M02 | `e783607` | `1707f15` | `e783607` | C 通过；双轮 PostgreSQL 16.16 重建+RLS、每轮 4/4 身份测试；FastAPI 合同用 SQLite；个人 D 待验；M03 未合 |
 | 2027-01-02 | P04 M02 | `f0cc64b` | `41293c4` | `f0cc64b` | C 通过；PostgreSQL 16.16 双轮独立重建、约束与回滚；个人 D 待验；M03 未合 |
+| 2027-01-02 | P02 M03 | `cbb76fc` | `e783607` | `cbb76fc` | C 通过；租户入库/租约 worker/版本回滚；双轮 PostgreSQL 16.16 验收（提交 `a9f7602`）及收尾 `cbb76fc`；个人 D 待验 |
+| 2027-01-02 | P03 M03 | `9eec3a7` | `fa5aba5` | `9eec3a7` | C 通过；46 函数含 24 基线、test/race/vet 退出 0、双 worker 强杀恢复 6 窗口；个人 D 待验 |
+| 2027-01-02 | P04 M03 | `ad0bfb0` | `f0cc64b` | `ad0bfb0` | C 通过；用户桌面实库验收绑定 `4bbf389`，PostgreSQL 16.16/M02 回归与 HTTP/E2E 通过，收尾 `ad0bfb0`；个人 D 待验 |
 
 2027-01-02：用户明确 P05 暂缓，本周末聚焦 P01–P04；Platform 合并后在新项目出现前没有开发动作。`p02/main`、`p01/main`、`p03/main`、`p04/main` 已在合并后重新 `fetch`，本地 `main` 与远端逐个核对一致并设置 upstream；P02 未跟踪 WIP 保持原样。后段用户确认 P02–P04 M02 验收完成后，已把 `p02/main` 从 `1707f15` 快进到 `e783607`、`p04/main` 从 `41293c4` 快进到 `f0cc64b`，并同时推送两条 M02 功能分支；`p03/main` 保持 `fa5aba5`，其 M03-A 设计分支未推送、未合并。
+
+2027-01-02：用户确认 P02–P04 M03 验收完成后，三仓 M03 分支已推送到 `p02/feat/m03-ingestion`、`p03/feat/m03-scheduler`、`p04/feat/m03-backend`，并仅快进主线到 `cbb76fc`、`9eec3a7`、`ad0bfb0`；合并后重新 `fetch`，本地 main 与远端一致。随后从新 main 建立 M04 分支 `feat/m04-qa`、`feat/m04-election`、`feat/m04-frontend`，推送并切到工作树；M04 尚无新提交，个人 D 待验。
 
 ## 审核清单
 
