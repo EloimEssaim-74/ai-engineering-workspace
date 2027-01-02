@@ -12,4 +12,4 @@ M01 先写 docs/api.md，明确 POST /expenses 和 GET /expenses 的整数分金
 
 ## M03
 
-后端代码见 backend/ledger/，版本锁见 backend/requirements.lock。按 [M03 开发与验收报告](docs/m03.md) 运行独立桌面测试，或在 p04_dev 迁移通过后启动 Uvicorn。真实 PostgreSQL 事务验收及 CTRL 复核通过前保持 M03 候选状态。
+后端代码见 backend/ledger/，版本锁见 backend/requirements.lock。按 [M03 开发与验收报告](docs/m03.md) 运行独立桌面测试，或在 p04_dev 迁移通过后启动 Uvicorn。真实 PostgreSQL 事务验收已通过，CTRL 复核与合并前保持 M03 候选状态。

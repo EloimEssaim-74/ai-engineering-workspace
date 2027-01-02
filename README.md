@@ -1,6 +1,6 @@
 # 全栈与数据库工程
 
-M01 契约已定稿。M02 [PostgreSQL 迁移与验收](db/README.md) 已通过 PostgreSQL 16.16 双轮实测，M03 FastAPI 已实现，真实事务验收待执行。对应 B2 React 和 B3 数据库。
+M01 契约已定稿。M02 [PostgreSQL 迁移与验收](db/README.md) 已通过 PostgreSQL 16.16 双轮实测，M03 FastAPI 已实现，已通过桌面 PostgreSQL 16.16 实库验收，待 CTRL 复核。对应 B2 React 和 B3 数据库。
 
 以 [t06 记账本](../../f01_labs/t06_ledger_app/README.md) 为只读参考。暂定 React + TypeScript、FastAPI 和 PostgreSQL。原练习使用 SQLite，不能据此推定 PostgreSQL 验证通过。
 

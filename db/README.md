@@ -51,3 +51,7 @@ $LASTEXITCODE
 ### Python 与镜像预检
 
 pwsh -NoProfile -File ./infra/retest.ps1 -PullIfMissing 会依次探测项目虚拟环境、PATH 和当前用户 uv 管理的 Python，跳过 WindowsApps 占位程序，要求 3.11+。显式 -Python 优先且不回退。静态校验通过后检查服务端，仅当明确返回 No such image 且指定该开关时拉取 postgres:16-bookworm。默认不下载。预检失败见 env.log、image.log 或 pull.log。
+
+## 2027-01-02 · M03 回归
+
+M02 f0cc64b 已由 CTRL 验收合并。M03 实测提交 4bbf389 的 verify_m03.ps1 使用同一迁移和 check_cluster，在独立 PostgreSQL 16.16 空库完成 up/down/up、列及索引核对、24 个预期拒绝、双表快照及回滚空表，退出 0。详见 results/m03-20270102203507115/postgres.log。此次单轮迁移回归补充历史 M02 双轮独立重建证据，未修改迁移。

@@ -64,3 +64,7 @@ CTRL 请同步任务池、看板、根与分区交接、Vault 首页，P04 单�
 本次本机 CPython 3.13.18 的 HTTP 层测试 10/10、13 个样例静态与 DDL parity 通过，见 results/m03-local-20270102200753997/，compileall 0、PS AST 无语法错误。19 个本机 HTTP/运行时依赖版本通过兼容检查，完整 psycopg 驱动与依赖锁同步因离线缓存缺失未通过（保留 results/m03-20270102200657139/dependencies.log）。HTTP 测试客户端弃用警告待后续处理。按用户授权未启动 Docker/数据库，真实 13 份 M01 HTTP 样例、5 个实库测试方法（包含真实 HTTP 启动）、M02 实库回归均待用户执行；不以静态或 mock 数据认定实库通过。
 
 下一步普通 PowerShell 7 在 P04 项目根运行 pwsh -NoProfile -File ./infra/verify_m03.ps1 -PullIfMissing，保留 results/m03-时间戳/，期望 PASS M03 PostgreSQL acceptance 且退出 0。若失败，保留日志交 P04 修复。CTRL 请按实际证据复核 C，个人 D 待验；共享看板/任务池、分区与根交接、Vault 由 CTRL 汇总。暂无新增性能、个人掌握、论文、课程或简历指标。未进入 M04/M05/M06，不操作远端或 P02。
+
+### 2027-01-02 · Codex 接续与 M02/M03 验收收尾
+
+用户桌面返回 PASS M03 PostgreSQL acceptance / exit 0，已复核 results/m03-20270102203507115/ 原始证据（绑定 4bbf389）。21 项依赖安装/兼容检查通过，PostgreSQL 16.16 的 M02 单轮迁移回归、24 个预期拒绝、10 组 HTTP 校验、13/13 真库接口样例、5/5 实库测试及 Uvicorn 回环烟测通过，临时容器已停止。审计触发器导致预期 RaiseException，回滚后同键重试成功；详细结果见 [M03 验收报告](m03.md)。M02 f0cc64b 已合 main 且迁移未变，不重复合并。M03 工程实库已通过，待 CTRL 最终复核及合并；个人 D 未验，M04 未开始。本轮仅修改说明和结果摘要，未改代码、迁移、远端、公共 Platform 或其他仓。CTRL 汇总共享任务池、看板、分区/根交接及 Vault；课程、Zotero、性能/并发和独立掌握均无新证据。
