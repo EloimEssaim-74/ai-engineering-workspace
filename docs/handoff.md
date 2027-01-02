@@ -36,3 +36,11 @@ CTRL 请同步任务池、看板、根与分区交接、Vault 首页，P04 单�
 ### 2027-01-01 22:24 · P04 M02 权限复测
 
 基线 a558c4c。Python 3.13 -X utf8 -u infra/pg.py test 退出 1，见 results/retry-20270101222420/test.log。13 样例与 DDL 一致性通过，docker run 在创建容器之前被拒。两个本地 context 的 docker version 均失败，直接用 .NET NamedPipeClientStream 分别测试 docker_engine 与 dockerDesktopLinuxEngine，In 和 InOut 均 Access denied。whoami /groups 显示 docker-users 已启用，当前进程 Low Mandatory Level。疑似受限执行上下文，未确定具体 ACL 或权限变化时间。未调整主机权限。CTRL 请在普通桌面 PowerShell 核对 docker --context desktop-linux version 后按 db/README.md 重跑；C 阻塞、D 待验、M03 未放行。仅诊断，无接口、课程、简历或性能变化。
+
+### 2027-01-02 · CTRL P04-M02-R · 仍阻塞
+
+沿用 feat/m02-postgres 的 13aa79e 与原迁移。Windows 低完整性令牌，docker-users 已启用。Docker CLI 29.5.3，当前 desktop-linux 端点 dockerDesktopLinuxEngine 和 default 端点 docker_engine 均拒绝访问。服务查询退出 5，Desktop 状态、Server 版本和镜像检查退出 1。未复现总控的管道不存在，无法确认服务是否启动、镜像是否存在或具体 ACL。Platform 有独立 Compose 栈，仍依赖 Docker，未操作。PATH 和可读磁盘未发现原生工具，磁盘扫描退出 2，有不可读路径。
+
+- results/m02-r-20270102144054 保存原始环境与基线复跑，CPython 3.13.18，static 0，test 1。
+- 新增 infra/retest.ps1、infra/native_pg.py，提取 infra/pg.py 共用验收。py_compile 0。results/m02-r-20270102144219422 的 static 0、test 1（Docker 管道拒绝），results/m02-r-20270102144221214 的 static 0、native 1（缺 pg_ctl）。13 样例和 DDL 一致性通过。
+- 技术债：两种入口仅验证到环境失败，全部 11 项数据库验收待实测。下一步按 db/README.md 在普通桌面复跑，核对退出码、最终标记与两轮证据后再由 CTRL 放行。助手工程 C 阻塞，个人 D 未验，M03 未开始。无接口、公共资源或性能变更，无课程与简历结论。

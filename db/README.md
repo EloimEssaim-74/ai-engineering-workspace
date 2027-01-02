@@ -25,3 +25,25 @@ python infra/pg.py start
 ~~~
 
 init 只执行一次，恢复用 start。版本 001 仅支持空库到两表的单步迁移，按编号成对维护 up/down，重复升级会报错。回退锁表后检查库名与空表，有数据则中止。rebuild 分两次事务执行 down 和 up，若后者失败，修复后从 up 恢复。禁止对个人账本执行。四个基础索引由主键和唯一约束生成，列表索引留到 M06。
+
+## M02-R 桌面复验
+
+在普通 PowerShell 7 的项目根执行。需 Python 3.11+，可加 -Python 指定解释器完整路径。
+
+~~~powershell
+docker --context desktop-linux version
+docker --context desktop-linux image inspect postgres:16-bookworm --format "{{.Id}}"
+pwsh -NoProfile -File ./infra/retest.ps1
+$LASTEXITCODE
+~~~
+
+先确认有 Server 输出。若桌面也无法连接，检查 Docker Desktop 的 Linux Engine 是否就绪。仅当已连通且提示 No such image 时再准备对应镜像。脚本不会自动拉取。
+
+无 Docker 时可将本机 PostgreSQL 16 的 bin 目录放在当前终端 PATH 首位，执行以下命令。
+
+~~~powershell
+pwsh -NoProfile -File ./infra/retest.ps1 -Mode native
+$LASTEXITCODE
+~~~
+
+原生入口使用 initdb、pg_ctl、postgres、psql，忽略继承的 PG 连接变量，仅使用两轮新建的临时集群、回环动态端口、随机 SCRAM 口令和 p04_test。两种方式共用 check_cluster 和迁移 SQL。每轮命令记录在 results/m02-r-时间戳/commands.log，环境见 env.log，原始输出见 static.log 与 test.log 或 native.log。仅当两步均退出 0、实库日志最后一行为 PASS independent rebuilds 且脚本退出 0，才提交 CTRL 复核。

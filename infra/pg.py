@@ -100,25 +100,29 @@ def query(cid, sql, db="p04_test"):
     return result
 
 
+def check_cluster(execute):
+    execute("SELECT version(),current_database(),current_user,current_setting('server_encoding');")
+    before = json.loads(execute(CATALOG))
+    require(not before["objects"], "not an empty database")
+    execute(read(DB / "001.up.sql"))
+    first = json.loads(execute(CATALOG))
+    verify(first)
+    execute(read(DB / "001.down.sql"))
+    require(json.loads(execute(CATALOG)) == before, "downgrade drift")
+    execute(read(DB / "001.up.sql"))
+    require(json.loads(execute(CATALOG)) == first, "upgrade drift")
+    execute(read(DB / "check.sql"))
+    require(execute("SELECT (SELECT count(*) FROM expenses)+count(*) FROM expense_audit;")
+            == "0", "rollback failed")
+    print("PASS up/down/up, constraint cases and rollback")
+    return first
+
+
 def cycle():
     cid = start(True)
     try:
         ready(cid)
-        query(cid, "SELECT version(),current_database(),current_user,current_setting('server_encoding');")
-        before = json.loads(query(cid, CATALOG))
-        require(not before["objects"], "not an empty database")
-        query(cid, read(DB / "001.up.sql"))
-        first = json.loads(query(cid, CATALOG))
-        verify(first)
-        query(cid, read(DB / "001.down.sql"))
-        require(json.loads(query(cid, CATALOG)) == before, "downgrade drift")
-        query(cid, read(DB / "001.up.sql"))
-        require(json.loads(query(cid, CATALOG)) == first, "upgrade drift")
-        query(cid, read(DB / "check.sql"))
-        require(query(cid, "SELECT (SELECT count(*) FROM expenses)+count(*) FROM expense_audit;")
-                == "0", "rollback failed")
-        print("PASS up/down/up, constraint cases and rollback")
-        return first
+        return check_cluster(lambda sql: query(cid, sql))
     finally:
         docker("stop", cid)
 
@@ -126,6 +130,11 @@ def cycle():
 def main(action):
     static()
     if action == "static":
+        return
+    if action == 'native':
+        import native_pg
+        require(native_pg.cycle(check_cluster) == native_pg.cycle(check_cluster), 'fresh cluster drift')
+        print('PASS independent rebuilds')
         return
     if action == "test":
         require(cycle() == cycle(), "fresh cluster drift")
