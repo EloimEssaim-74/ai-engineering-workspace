@@ -1,10 +1,13 @@
 # Requires ordinary desktop PowerShell 7, Docker Desktop, uv and project model.
 [CmdletBinding()]
-param()
+param(
+    [switch]$PreflightOnly,
+    [string]$TempParent
+)
 $ErrorActionPreference='Stop'
 $OutputEncoding=[Console]::OutputEncoding=[Text.Encoding]::UTF8
 $project=(Resolve-Path "$PSScriptRoot/..").Path
-$run=Join-Path $project ('results/m03-pg-'+(Get-Date -Format yyyyMMdd-HHmmssfff))
+$run=Join-Path $project ('results/m03-pg-'+(Get-Date -Format yyyyMMdd-HHmmssfff)+'-'+[Guid]::NewGuid().ToString('N').Substring(0,8))
 New-Item -ItemType Directory -Path $run | Out-Null
 $log=Join-Path $run 'verify.log'
 Write-Host "Evidence $run"
@@ -36,12 +39,30 @@ try {
     $env:PYTHONUTF8='1'
     $env:PYTHONDONTWRITEBYTECODE='1'
     $env:PYTEST_ADDOPTS='-p no:cacheprovider'
+    $env:PYTHONPATH=$null
     $env:P02_TEST_DSN=$null
     $env:P02_M03_DSN=$null
     $env:P02_M03_APP_DSN=$null
     $python=(Resolve-Path '.venv/Scripts/python.exe').Path
-    $dockerExe=(Get-Command docker.exe -CommandType Application -ErrorAction Stop).Source
     Invoke-CheckedStep git @('rev-parse','HEAD')
+    # Pytest creates --basetemp with mode 0700. Do not use a PowerShell-created
+    # evidence directory as its parent: Windows ACLs may differ for Python.
+    $tempCode='import sys,tempfile; print(tempfile.mkdtemp(prefix="p02-m03-",dir=sys.argv[1] if len(sys.argv)>1 else None))'
+    $tempArgs=@('-c',$tempCode)
+    if($TempParent){$tempArgs+=@($TempParent)}
+    $tempOutput=@(& $python @tempArgs 2>&1)
+    $tempExit=$LASTEXITCODE
+    foreach($line in $tempOutput){Write-RunLog $line.ToString()}
+    if($tempExit -ne 0 -or $tempOutput.Count -ne 1 -or -not [IO.Path]::IsPathFullyQualified($tempOutput[0].ToString())){
+        throw "Python could not allocate an isolated temporary root; see $log"
+    }
+    $testRoot=$tempOutput[0].ToString()
+    Write-RunLog "Python-owned pytest root: $testRoot"
+    Write-RunLog 'Local temporary-directory preflight (SQLite reopen only; not PostgreSQL evidence)'
+    Invoke-CheckedStep $python @('-m','pytest','-s','-q','--tb=short','--basetemp',(Join-Path $testRoot 'preflight'),'tests/isolation/test_identity.py::test_reopen')
+    Write-RunLog 'PASS P02 M03 pytest temporary-directory preflight'
+    if($PreflightOnly){return}
+    $dockerExe=(Get-Command docker.exe -CommandType Application -ErrorAction Stop).Source
     $context=(& $dockerExe context show)
     if($LASTEXITCODE){throw 'Cannot read Docker context'}
     $endpoint=(& $dockerExe context inspect $context --format '{{.Endpoints.docker.Host}}')
@@ -87,13 +108,13 @@ try {
             if($mapping.Count -ne 1 -or $mapping[0] -notmatch '^127\.0\.0\.1:(\d+)$'){throw 'Unexpected PostgreSQL port mapping'}
             $port=$Matches[1]
             $env:P02_TEST_DSN="postgresql://postgres:$secret@127.0.0.1:$port/p02_disposable"
-            Invoke-CheckedStep $python @('-m','pytest','-s','-q','--tb=short','--basetemp',(Join-Path $run "m02-$attempt"),'tests/isolation/test_identity.py','-k','not reopen')
+            Invoke-CheckedStep $python @('-m','pytest','-s','-q','--tb=short','--basetemp',(Join-Path $testRoot "m02-$attempt"),'tests/isolation/test_identity.py','-k','not reopen')
             $appSecret=[Guid]::NewGuid().ToString('N')+[Guid]::NewGuid().ToString('N')
             Invoke-M03Docker -Arguments ($psql+@('-f','-')) -Sql "CREATE ROLE p02_runtime LOGIN INHERIT NOSUPERUSER NOBYPASSRLS PASSWORD '$appSecret'; GRANT p02_app TO p02_runtime;" | Out-Null
             $env:P02_M03_APP_DSN="postgresql://p02_runtime:$appSecret@127.0.0.1:$port/p02_disposable"
             $env:P02_M03_DSN=$env:P02_TEST_DSN
             $env:P02_TEST_DSN=$null
-            Invoke-CheckedStep $python @('-m','pytest','-s','-q','--tb=short','--basetemp',(Join-Path $run "m03-$attempt"),'tests/isolation/test_ingestion.py')
+            Invoke-CheckedStep $python @('-m','pytest','-s','-q','--tb=short','--basetemp',(Join-Path $testRoot "m03-$attempt"),'tests/isolation/test_ingestion.py')
             Write-RunLog "PASS P02 M03 PostgreSQL upgrade/RLS and ingestion round $attempt"
         } finally {
             $env:P02_M03_DSN=$null

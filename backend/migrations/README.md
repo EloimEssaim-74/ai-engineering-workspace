@@ -1,5 +1,7 @@
 # P02 专属测试库
 
+2027-01-02 · M03 验收脚本已修复 Windows pytest 临时目录 WinError 5。默认由 Python 在系统临时区创建唯一根，证据仍在 results。可先执行项目 infra/verify_m03.ps1 -PreflightOnly（不启动 Docker），必要时使用 -TempParent 指定现有可写目录。完整 M03 验收仍需普通桌面 PowerShell，不更改 ACL。
+
 ## M03 / v0.3
 
 从普通桌面 PowerShell 7 执行项目 infra/verify_m03.ps1（完整路径和 PASS 见 [M03](../../docs/M03.md)）。先 001、002，再 003、004；迁移 SQL 以独立事务执行，升级不清空现有 M02 数据。每次验证使用独立 tmpfs 数据库与随机回环端口，验证 RLS、M02 与 M03 回归，然后停止本次容器。Python 不调用 Docker。M03 实库未验，不以 SQLite 代替。以下为 M02 历史说明；真实 M02 证据见 CTRL 20270102-m02.md。
