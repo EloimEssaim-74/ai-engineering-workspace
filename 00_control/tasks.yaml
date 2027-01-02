@@ -24,9 +24,9 @@
       "display": "P02 · 企业知识库",
       "path": "02_enterprise-agent-rag",
       "goal": "S4",
-      "stage": "M02 部分通过",
+      "stage": "M02 C通过",
       "hours": 14,
-      "task": "FastAPI 合同通过，待桌面双轮 PostgreSQL RLS 与身份测试"
+      "task": "双轮 PostgreSQL RLS 与身份验收通过，待主线同步后安排 M03 文档入库"
     },
     {
       "id": "P03",

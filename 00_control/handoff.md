@@ -1,5 +1,7 @@
 # 2027-01-01 总控首次交接
 
+2027-01-02 · P02/P03/P04 M02 工程验收全部通过，P02 双轮实库及 4+4 身份测试有证据。待远端同步后另行安排 M03；P02 pytest 临时锁变化待核对。个人掌握待验。
+
 2027-01-02 · P02 桌面首轮日志确认 Docker Server 29.5.3、psycopg 3.3.3 与 postgres:16 镜像拉取成功，Python 子进程 docker run 仍拒绝。总控更新 06_shared/scripts/p02-verify.ps1，由普通桌面 PowerShell 直接操作本地 Docker，比较同路径/同 context 的 Python 只读探针，Python 仅负责 PG 身份回归。PowerShell 语法通过，受限端预检仍拒绝；新版实际双轮待验。原始日志 .relay/p02-20270102-145459861/verify.log。不变更系统权限、项目源码或验收标准。
 
 2027-01-02 · [M02 复核](reports/20270102-m02.md) P03、P04 工程通过，P02 待桌面 PostgreSQL 双轮实测。远端同步待恢复，个人掌握待验。

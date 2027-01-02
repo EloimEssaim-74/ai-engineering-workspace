@@ -92,7 +92,8 @@ print("Python child Docker:", p.returncode, p.stdout.strip(), p.stderr.strip(), 
             if($mapping.Count -ne 1 -or $mapping[0] -notmatch '^127\.0\.0\.1:(\d+)$'){throw 'Unexpected PostgreSQL port mapping'}
             $port=$Matches[1]
             $env:P02_TEST_DSN="postgresql://postgres:$secret@127.0.0.1:$port/p02_disposable"
-            Invoke-VerifiedStep $python @('-m','pytest','-q','-s','--tb=short','tests/isolation/test_identity.py','-k','not reopen')
+            $pytestTemp=Join-Path $run "pytest-$attempt"
+            Invoke-VerifiedStep $python @('-m','pytest','-q','-s','--tb=short','--basetemp',$pytestTemp,'tests/isolation/test_identity.py','-k','not reopen')
             "P02 PostgreSQL identity passed $attempt" | Tee-Object -FilePath $log -Append
         } finally {
             $env:P02_TEST_DSN=$null
