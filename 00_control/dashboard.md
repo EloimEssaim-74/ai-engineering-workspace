@@ -3,9 +3,9 @@
 |项目|阶段|目标|小时|本周验收|
 |---|---|---|---:|---|
 |[P01 · 自动微分](../01_micrograd/docs/handoff.md)|M01 C通过|S4|10|M02 中心差分与错符号反例，另验重复反传解释|
-|[P02 · 企业知识库](../02_enterprise-agent-rag/docs/handoff.md)|M02 部分通过|S4|14|补 PostgreSQL RLS、重建与 FastAPI 合同，暂缓 M03|
-|[P03 · 分布式服务](../03_distributed-backend/docs/handoff.md)|M02 C通过|S3|8|M03 双 worker 失联重派，拒绝迟到结果|
-|[P04 · 全栈账本](../04_fullstack-db/docs/handoff.md)|M02 实库阻塞|S3|6|隔离 PostgreSQL 两轮升降级、约束与回滚，暂缓 M03|
+|[P02 · 企业知识库](../02_enterprise-agent-rag/docs/handoff.md)|M02 部分通过|S4|14|FastAPI 合同通过，待桌面双轮 PostgreSQL RLS 与身份测试|
+|[P03 · 分布式服务](../03_distributed-backend/docs/handoff.md)|M02 C通过|S3|8|M02 回归通过，M03-A 文档待评审，暂停实现|
+|[P04 · 全栈账本](../04_fullstack-db/docs/handoff.md)|M02 C通过|S3|6|实库双轮验证通过，待远端同步，不进入 M03|
 |[P05 · RoboEval M03.1：判定器接入 worker](../../../../05_Graduation/gradu_repo/docs/handoff.md)|M02.9|S4|16|M03.1 判定器兼容接入 xl_worker 与逐回合记录，保持离线 CPU 范围|
 
 ## 2027-01-02 里程碑合并已落地

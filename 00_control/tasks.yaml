@@ -26,7 +26,7 @@
       "goal": "S4",
       "stage": "M02 部分通过",
       "hours": 14,
-      "task": "补 PostgreSQL RLS、重建与 FastAPI 合同，暂缓 M03"
+      "task": "FastAPI 合同通过，待桌面双轮 PostgreSQL RLS 与身份测试"
     },
     {
       "id": "P03",
@@ -35,16 +35,16 @@
       "goal": "S3",
       "stage": "M02 C通过",
       "hours": 8,
-      "task": "M03 双 worker 失联重派，拒绝迟到结果"
+      "task": "M02 回归通过，M03-A 文档待评审，暂停实现"
     },
     {
       "id": "P04",
       "display": "P04 · 全栈账本",
       "path": "04_fullstack-db",
       "goal": "S3",
-      "stage": "M02 实库阻塞",
+      "stage": "M02 C通过",
       "hours": 6,
-      "task": "隔离 PostgreSQL 两轮升降级、约束与回滚，暂缓 M03"
+      "task": "实库双轮验证通过，待远端同步，不进入 M03"
     },
     {
       "id": "P05",
