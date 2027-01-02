@@ -22,8 +22,10 @@ function Resolve-P04Python {
     throw 'No usable Python 3.11+. Supply -Python with the full path to python.exe.'
 }
 
+$priorEncoding = [Console]::OutputEncoding
 Push-Location (Split-Path $PSScriptRoot)
 try {
+    [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
     $r=New-Item -ItemType Directory "results/m02-r-$(Get-Date -Format yyyyMMddHHmmssfff)"
     Write-Host $r.FullName
     $Python=Resolve-P04Python
@@ -56,5 +58,6 @@ try {
     }
     if ((Get-Content $file -Tail 1) -cne 'PASS independent rebuilds') { throw 'Missing PASS marker' }
 } finally {
+    [Console]::OutputEncoding = $priorEncoding
     Pop-Location
 }

@@ -48,3 +48,11 @@ CTRL 请同步任务池、看板、根与分区交接、Vault 首页，P04 单�
 ### 2027-01-02 · M02-R 桌面 9009 修复
 
 桌面 results/m02-r-20270102144525040 确认 Server 29.5.3 可达，缺 postgres:16-bookworm，WindowsApps 占位 python 退出 9009。脚本已改为版本探测，子进程使用 UTF-8。results/m02-r-20270102144704166 自动选择 uv CPython 3.13.18，static 0，Agent 仍被 Docker 管道拒绝。显式无效解释器拒绝符合预期。下一步普通桌面运行 pwsh -NoProfile -File ./infra/retest.ps1 -PullIfMissing。下载分支及实库仍待验，CTRL 暂不放行 M03。
+
+### 2027-01-02 · CTRL M02-R 实库通过，待复核
+
+用户桌面在 9fefd40 执行 pwsh -NoProfile -File ./infra/retest.ps1 -PullIfMissing。P04 复核 results/m02-r-20270102144814700/ 的 env.log、commands.log、pull.log、static.log 和 test.log。Python 3.13.18，postgres:16-bookworm，PostgreSQL 16.16，p04_test，UTF8。static 与 test 均为 0，末行 PASS independent rebuilds。
+
+两轮独立空库均通过 001 升级、16 列映射与四索引、回退和再升级、双表快照及大小写键、回滚后总行数 0，跨轮目录一致。每轮 24 个预期拒绝，包括 23514 ×16、23502 ×2、22001 ×2、23503 ×2（孤立审计与限制删除）、23505 ×2（重复键与重复事件）。历史失败日志保留。
+
+实测后仅调整复验脚本的输出编码及文档。results/m02-r-20270102144923712 以 CP936 启动，13 个静态样例中文正常并恢复 CP936。Agent 的 Docker 预检仍受限，此轮未重跑实库。原生入口待验。助手实现，用户执行桌面复验，个人 D 未验。请 CTRL 更新共享状态并复核 M02 工程 C，另行放行 M03 事务与失败回滚。未开发 HTTP、前端或并发测试。

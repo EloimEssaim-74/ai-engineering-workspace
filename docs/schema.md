@@ -1,6 +1,6 @@
 # 数据库 Schema 契约（PostgreSQL）
 
-状态：**M01 设计契约**。已写 [迁移 001](../db/README.md)，未执行 DDL；本文与 [api.md](./api.md) 是 M02 迁移与 M03 实现的共同来源。字段与表约束的逐项映射见 [examples/field_mapping.json](../examples/field_mapping.json)，由 [examples/validate_examples.py](../examples/validate_examples.py) 自动核对约束名与文档一致。
+状态：**M01 设计契约**。已写 [迁移 001](../db/README.md)，已在 PostgreSQL 16.16 验证；本文与 [api.md](./api.md) 是 M02 迁移与 M03 实现的共同来源。字段与表约束的逐项映射见 [examples/field_mapping.json](../examples/field_mapping.json)，由 [examples/validate_examples.py](../examples/validate_examples.py) 自动核对约束名与文档一致。
 
 范围：单用户单账本的两张表——`expenses`（支出）与 `expense_audit`（审计快照）。PostgreSQL 版本、数据库名、角色、端口与连接方式在 M02 核实本机 Docker/psql 后确定并写回，本文不写凭据。SQL 使用 PostgreSQL 语法（身份列需 10+）；若 M02 查证本机可用版本更旧，必须先修订本文再落地迁移。
 
@@ -139,12 +139,12 @@ CREATE TABLE expense_audit (
 - 列表查询（api.md 6.2）固定排序 `ORDER BY spent_on DESC, created_at DESC, id DESC`；无索引时结果仍正确，只是可能顺序扫描并额外排序。
 - **M06 对照基线**：M02 迁移不预建列表索引。M06 在固定数据与隔离环境中比较建索引前后的执行计划、缓冲区与耗时分布，结果一致后由 M06 报告给出是否增加索引迁移的结论与理由。候选索引为 `expenses (spent_on DESC, created_at DESC, id DESC)`；在 M06 实测前不得把任何性能结论写成已验证。
 
-## 7. M02 迁移验收对照（尚未执行）
+## 7. M02 迁移验收对照（实库通过）
 
-M02 必须在隔离测试库从空库完成 DDL 落地并实测以下条目；当前全部为**待验**：
+双轮实测见 [交接](handoff.md)。金额和格式反例使用 UPDATE 检查同一约束，孤立行和重复键使用 INSERT。
 
 1. 空库升级 → 回退 → 再升级，两次升级后表、列、命名约束、索引完全一致（与本文 DDL 对照）。
-2. 负金额与零金额插入 `expenses`/`expense_audit` 被 `expenses_amount_cents_positive` / `expense_audit_amount_cents_positive` 拒绝。
+2. 负金额与零金额写入 `expenses`/`expense_audit` 被 `expenses_amount_cents_positive` / `expense_audit_amount_cents_positive` 拒绝。
 3. `amount_cents > 100000000`、未来 `spent_on`、非法 `idempotency_key`/`payload_sha256`、超长 `note` 被对应 CHECK 或列长度限制拒绝。
 4. 插入引用不存在 `expense_id` 的 `expense_audit` 行被 `expense_audit_expense_id_fkey` 拒绝（无孤立审计行）。
 5. 同一 `idempotency_key` 第二次插入被 `expenses_idempotency_key_unique` 拒绝；同一 `expense_id` 第二条 `expense_created` 审计被 `expense_audit_expense_event_unique` 拒绝。
@@ -157,10 +157,10 @@ M02 必须在隔离测试库从空库完成 DDL 落地并实测以下条目；�
 - 不在数据库层建防 UPDATE/DELETE 触发器和事件表；v1 的“审计只增不改”由接口无变更路由 + 事务写入保证，未来引入新事件类型时再扩展。
 - 不把完整 Unicode `strip()` 规则搬进 CHECK；数据库只兜底 ASCII 空白首尾（见 2.2 说明）。
 - 不创建支出/审计之外的业务表（分类、统计、用户等均不在 v1 范围）。
-- 排序规则、PostgreSQL 版本、扩展（如需要 UUID 生成）由 M02 核实并记录；当前未确认本机具备可用 PostgreSQL 实例。
+- 排序规则、PostgreSQL 版本、扩展（如需要 UUID 生成）由 M02 核实并记录；本次为 UTF8、C locale 的隔离容器，UUID 由调用方传入。
 
 ## 9. 未决与未知
 
-- 本机 Docker 守护进程连接与 `psql` 可用性：此前未能验证，M02 前必须重新核实。
-- 目标 PostgreSQL 16，p04_dev 使用 55404，p04_test 不发布端口。实际版本和镜像待确认。
+- 本机 Docker 守护进程连接与 `psql` 可用性：桌面 Docker 和容器内 psql 已通过，Agent 管道仍受限。
+- 目标 PostgreSQL 16，p04_dev 使用 55404，p04_test 不发布端口。实测 postgres:16-bookworm 为 16.16。
 - M06 是否新增列表索引：待 M06 对照实验后决定。
